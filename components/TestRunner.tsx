@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { DISCLAIMER } from "@/lib/copy";
+import { t } from "@/lib/strings";
 import type { ServedItem } from "@/lib/assessment/engine";
 import { PLAN, STEPS } from "@/lib/assessment/plan";
 import type { AnswerResponse, FinishedTest } from "@/lib/server/test-service";
@@ -115,66 +115,71 @@ export default function TestRunner() {
 
   if (phase.kind === "consent")
     return (
-      <div className="mx-auto max-w-2xl space-y-6">
-        <h1 className="text-3xl font-semibold tracking-tight">Antes de empezar</h1>
-        <ul className="list-disc space-y-2 pl-5 text-zinc-700">
-          <li>Son 40 preguntas puntuables en 4 bloques; cada bloque empieza con 2 de práctica que no cuentan.</li>
-          <li>Cada pregunta tiene un tiempo límite. Si se acaba, cuenta como fallo.</li>
-          <li>Busca un sitio tranquilo, sin ayuda ni calculadora. No recargues la página.</li>
-          <li>Responder al azar muy deprisa invalida el resultado para certificarlo.</li>
-        </ul>
-        <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">{DISCLAIMER}</div>
-        <label className="flex items-start gap-3 text-sm">
-          <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-0.5 h-4 w-4" />
+      <div className="narrow stack">
+        <section className="panel">
+          <h2>Antes de empezar</h2>
+          <ul className="check-list">
+            <li>Son 40 preguntas puntuables en 4 bloques; cada bloque empieza con 2 de práctica que no cuentan.</li>
+            <li>Cada pregunta tiene un tiempo límite. Si se acaba, cuenta como fallo.</li>
+            <li>Busca un sitio tranquilo, sin ayuda ni calculadora. No recargues la página.</li>
+            <li>Responder al azar muy deprisa invalida el resultado para certificarlo.</li>
+          </ul>
+        </section>
+        <div className="alert warn" role="note">
+          <span>{t.disclaimer}</span>
+        </div>
+        <label className="consent">
+          <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
           He leído el aviso y entiendo que el resultado es una estimación informativa, no un diagnóstico.
         </label>
-        <button
-          type="button"
-          onClick={start}
-          disabled={!consent}
-          className="rounded-lg bg-accent px-6 py-3 font-medium text-white disabled:cursor-not-allowed disabled:opacity-40"
-        >
-          Empezar
-        </button>
+        <div>
+          <button type="button" onClick={start} disabled={!consent} className="primary cta">
+            <span className="btn-content">Empezar</span>
+          </button>
+        </div>
       </div>
     );
 
-  if (phase.kind === "loading") return <p className="py-20 text-center text-zinc-500">Cargando…</p>;
+  if (phase.kind === "loading") return <p className="center muted">{t.loading}</p>;
 
   if (phase.kind === "error")
     return (
-      <div className="mx-auto max-w-xl space-y-4 py-10 text-center">
-        <p className="text-lg">Algo ha fallado: {phase.message}</p>
-        <button type="button" onClick={() => setPhase({ kind: "consent" })} className="rounded-lg border px-4 py-2">
-          Volver a empezar
-        </button>
+      <div className="narrow stack center">
+        <div className="alert error" role="alert">
+          <span>{t.error(phase.message)}</span>
+        </div>
+        <div>
+          <button type="button" className="secondary cta" onClick={() => setPhase({ kind: "consent" })}>
+            {t.restart}
+          </button>
+        </div>
       </div>
     );
 
   if (phase.kind === "interstitial") {
     const s = STEPS[phase.step];
     return (
-      <div className="mx-auto max-w-xl space-y-5 py-10 text-center">
-        <p className="text-sm font-medium uppercase tracking-wide text-accent">
+      <div className="narrow stack center">
+        <p className="eyebrow">
           Bloque {s.blockIndex + 1} de {PLAN.length}
         </p>
-        <h1 className="text-3xl font-semibold">{s.block.title}</h1>
+        <h1 className="section-title">{s.block.title}</h1>
         {s.practice ? (
           <>
-            <p className="text-zinc-700">{s.block.description}</p>
-            <p className="text-sm text-zinc-500">
+            <p>{s.block.description}</p>
+            <p className="muted small">
               Primero {s.block.practice} preguntas de práctica (no cuentan). Luego {s.block.levels.length} preguntas con{" "}
               {s.block.limitSec} s cada una{s.block.adaptive ? "; se adaptan a tu nivel" : ""}.
             </p>
           </>
         ) : (
-          <p className="text-zinc-700">
-            Fin de la práctica. Ahora empiezan las {s.block.levels.length} preguntas que puntúan.
-          </p>
+          <p>Fin de la práctica. Ahora empiezan las {s.block.levels.length} preguntas que puntúan.</p>
         )}
-        <button type="button" onClick={() => void loadNext()} className="rounded-lg bg-accent px-6 py-3 font-medium text-white">
-          {s.practice ? "Empezar la práctica" : "Continuar"}
-        </button>
+        <div>
+          <button type="button" onClick={() => void loadNext()} className="primary cta">
+            <span className="btn-content">{s.practice ? t.startPractice : t.continue}</span>
+          </button>
+        </div>
       </div>
     );
   }
@@ -183,7 +188,7 @@ export default function TestRunner() {
 
   const item = phase.item;
   return (
-    <div className="space-y-6">
+    <div className="narrow stack">
       <Progress item={item} />
       {phase.kind === "item" ? (
         <>
@@ -193,16 +198,14 @@ export default function TestRunner() {
         </>
       ) : (
         <>
-          <div
-            className={`rounded-xl p-4 text-center font-medium ${phase.correct ? "bg-emerald-50 text-emerald-800" : "bg-rose-50 text-rose-800"}`}
-          >
+          <div className={`feedback ${phase.correct ? "ok" : "ko"}`}>
             {phase.correct ? "¡Correcto!" : phase.choice === null ? "Se acabó el tiempo." : "No es correcta."} La respuesta
             buena está marcada en verde.
           </div>
           <ItemCard view={item.view} disabled onChoose={() => {}} reveal={{ choice: phase.choice, key: phase.key }} />
-          <div className="text-center">
-            <button type="button" onClick={() => goTo(item.step + 1)} className="rounded-lg bg-accent px-6 py-3 font-medium text-white">
-              Continuar
+          <div className="center">
+            <button type="button" onClick={() => goTo(item.step + 1)} className="primary cta">
+              <span className="btn-content">{t.continue}</span>
             </button>
           </div>
         </>
@@ -213,18 +216,18 @@ export default function TestRunner() {
 
 function Progress({ item }: { item: ServedItem }) {
   return (
-    <div className="space-y-2">
-      <div className="flex items-baseline justify-between text-sm">
-        <span className="font-medium">
+    <div className="stack" style={{ gap: 8 }}>
+      <div className="progress-head">
+        <span>
           {item.blockTitle}
-          {item.practice ? <span className="ml-2 rounded bg-amber-100 px-1.5 py-0.5 text-xs text-amber-800">Práctica</span> : null}
+          {item.practice ? <span className="pill">{t.practice}</span> : null}
         </span>
-        <span className="text-zinc-500">
+        <span className="muted">
           {item.index + 1} / {item.count}
         </span>
       </div>
-      <div className="h-1.5 overflow-hidden rounded-full bg-zinc-200">
-        <div className="h-full bg-accent transition-all" style={{ width: `${(item.step / item.total) * 100}%` }} />
+      <div className="bar">
+        <span style={{ width: `${(item.step / item.total) * 100}%` }} />
       </div>
     </div>
   );
@@ -248,18 +251,17 @@ function Timer({ seconds, onExpire }: { seconds: number; onExpire: () => void })
     }, 200);
     return () => clearInterval(id);
   }, [seconds]);
-  const pct = (left / seconds) * 100;
   return (
-    <div className="flex items-center gap-3" aria-live="off">
-      <div className="h-1 flex-1 overflow-hidden rounded-full bg-zinc-200">
-        <div className={`h-full transition-all ${left <= 5 ? "bg-rose-500" : "bg-zinc-400"}`} style={{ width: `${pct}%` }} />
+    <div className={`timer${left <= 5 ? " low" : ""}`}>
+      <div className="bar">
+        <span style={{ width: `${(left / seconds) * 100}%` }} />
       </div>
-      <span className={`w-10 text-right font-mono text-sm ${left <= 5 ? "text-rose-600" : "text-zinc-500"}`}>{left}s</span>
+      <span className="timer-value">{left}s</span>
     </div>
   );
 }
 
-/** Atajos de teclado: A–F o 1–6. */
+/** Keyboard shortcuts: A–F or 1–6. */
 function Keyboard({ count, onChoose }: { count: number; onChoose: (i: number) => void }) {
   const choose = useRef(onChoose);
   useEffect(() => {
