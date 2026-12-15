@@ -8,7 +8,7 @@ export function verbalPriorDifficulty(level: number) {
   return Math.round((-2.2 + 0.8 * level) * 100) / 100;
 }
 
-/** Presenta un ítem del banco verbal con las opciones barajadas según la semilla. */
+/** Presents a verbal bank item with its options shuffled by the seed. */
 export function presentVerbal(source: VerbalSource, seed: string): GeneratedItem {
   const rng = createRng(`verbal:${source.id}:${seed}`);
   const order = shuffle(rng, [0, 1, 2, 3, 4]);

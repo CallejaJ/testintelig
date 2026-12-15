@@ -1,15 +1,15 @@
 /**
- * Puerto de certificación on-chain (arquitectura hexagonal).
+ * On-chain certification port (hexagonal architecture).
  *
- * El paso 4 añadirá un adaptador (p. ej. Ethereum Attestation Service en Base u
- * Optimism) que implemente esta interfaz; el resto de la app no cambia.
- * Esquema previsto: bytes32 commitment, string testVersion, uint64 completedAt,
- * con la wallet de la persona como recipient y el servidor como emisor (paga el gas).
+ * Step 4 will add an adapter (e.g. Ethereum Attestation Service on Base or Optimism)
+ * implementing this interface; the rest of the app does not change.
+ * Planned schema: bytes32 commitment, string testVersion, uint64 completedAt, with the
+ * person's wallet as recipient and the server as issuer (it pays the gas).
  */
 export interface AttestationRequest {
   commitment: `0x${string}`;
   testVersion: string;
-  completedAt: number; // segundos Unix
+  completedAt: number; // Unix seconds
   recipient: `0x${string}`;
 }
 
@@ -24,7 +24,7 @@ export interface Attestor {
   attest(req: AttestationRequest): Promise<AttestationReceipt>;
 }
 
-/** Adaptador por defecto mientras no exista la certificación (paso 4). */
+/** Default adapter until certification exists (step 4). */
 export class DisabledAttestor implements Attestor {
   readonly enabled = false;
   async attest(): Promise<AttestationReceipt> {

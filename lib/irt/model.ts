@@ -1,8 +1,8 @@
-/** Parámetros de un ítem en el modelo logístico de 3 parámetros. */
+/** Item parameters in the three-parameter logistic model. */
 export interface ItemParams {
-  a: number; // discriminación
-  b: number; // dificultad
-  c: number; // azar (asíntota inferior)
+  a: number; // discrimination
+  b: number; // difficulty
+  c: number; // guessing (lower asymptote)
 }
 
 export interface ScoredResponse extends ItemParams {
@@ -14,7 +14,7 @@ export function probability({ a, b, c }: ItemParams, theta: number): number {
   return c + (1 - c) / (1 + Math.exp(-a * (theta - b)));
 }
 
-/** Información de Fisher del ítem 3PL en θ. */
+/** Fisher information of a 3PL item at θ. */
 export function information(item: ItemParams, theta: number): number {
   const p = probability(item, theta);
   const { a, c } = item;
@@ -32,8 +32,8 @@ export interface Estimate {
 }
 
 /**
- * Estimación EAP (media a posteriori) con prior normal N(μ, σ²) por cuadratura.
- * Devuelve θ y su error típico (desviación típica posterior).
+ * EAP (expected a posteriori) estimate with a normal prior N(μ, σ²) by quadrature.
+ * Returns θ and its standard error (posterior standard deviation).
  */
 export function eap(responses: readonly ScoredResponse[], prior = { mean: 0, sd: 1 }): Estimate {
   const logPost = GRID.map((t) => {

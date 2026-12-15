@@ -1,15 +1,15 @@
 import "server-only";
 
 /**
- * Registro de pasos ya usados de cada sesión.
+ * Ledger of the steps each session has already used.
  *
- * El estado de la sesión viaja cifrado en un token; sin este registro alguien podría
- * reutilizar un token antiguo para volver a responder una pregunta o pedir otra distinta
- * para el mismo paso, y usar el resultado final como oráculo de respuestas correctas.
- * Cada (sesión, paso, acción) solo puede reclamarse una vez.
+ * Session state travels encrypted in a token; without this ledger an old token could be
+ * reused to answer a question again or to request a different item for the same step,
+ * turning the final score into an answer oracle. Each (session, step, action) can be
+ * claimed only once.
  */
 export interface StepLedger {
-  /** true si la clave no estaba usada (y queda marcada); false si ya se usó. */
+  /** true if the key was unused (and is now marked); false if it was already used. */
   claim(key: string, ttlMs: number): Promise<boolean>;
 }
 
@@ -26,8 +26,8 @@ export class MemoryLedger implements StepLedger {
 }
 
 /**
- * Upstash Redis por REST (integración de Vercel Marketplace): SET key 1 NX PX ttl.
- * Necesario en producción, donde cada instancia serverless tiene su propia memoria.
+ * Upstash Redis over REST (Vercel Marketplace integration): SET key 1 NX PX ttl.
+ * Needed in production, where every serverless instance has its own memory.
  */
 export class UpstashLedger implements StepLedger {
   constructor(

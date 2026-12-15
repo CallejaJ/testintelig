@@ -21,7 +21,7 @@ export interface FinishedTest {
     claim: ResultClaim;
     salt: string;
     commitment: `0x${string}`;
-    /** Prueba sellada por el servidor de que emitió este resultado (para el paso 4). */
+    /** Server-sealed proof that it issued this result (for step 4). */
     resultToken: string;
   };
 }
@@ -40,7 +40,7 @@ export function startTest(now = Date.now()): { token: string } {
   return { token: seal(SESSION, createSession(randomUUID(), randomBytes(16).toString("hex"), now)) };
 }
 
-/** Marca (sesión, paso, acción) como usada; un token antiguo no puede reutilizarse. */
+/** Marks (session, step, action) as used, so an old token cannot be replayed. */
 async function claimOnce(state: SessionState, action: "serve" | "answer", step: number) {
   if (!(await stepLedger.claim(`${state.sessionId}:${action}:${step}`, SESSION_TTL_MS)))
     throw new SessionError("esta pregunta ya se usó; no se puede repetir");

@@ -6,7 +6,7 @@ export const IQ_MIN = 55;
 export const IQ_MAX = 145;
 const Z90 = 1.6448536;
 
-/** Función de distribución normal estándar Φ(x) (Abramowitz-Stegun 7.1.26 sobre erf). */
+/** Standard normal CDF Φ(x) (Abramowitz-Stegun 7.1.26 approximation of erf). */
 export function normalCdf(x: number): number {
   const z = Math.abs(x) / Math.SQRT2;
   const t = 1 / (1 + 0.3275911 * z);
@@ -23,13 +23,13 @@ const clampIq = (x: number) => Math.min(IQ_MAX, Math.max(IQ_MIN, x));
 export interface IqScore {
   theta: number;
   se: number;
-  iq: number; // redondeado y recortado a [55, 145]
+  iq: number; // rounded and clamped to [55, 145]
   ci90: [number, number];
-  percentile: number; // 0–100, una cifra decimal
+  percentile: number; // 0–100, one decimal
   clamped: boolean;
 }
 
-/** CI = 100 + 15·θ ; IC90 = CI ± 1,645 · 15 · SE(θ) */
+/** IQ = 100 + 15·θ ; CI90 = IQ ± 1.645 · 15 · SE(θ) */
 export function toIq({ theta, se }: Estimate): IqScore {
   const raw = IQ_MEAN + IQ_SD * theta;
   const half = Z90 * IQ_SD * se;

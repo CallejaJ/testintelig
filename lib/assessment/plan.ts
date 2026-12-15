@@ -1,8 +1,8 @@
 import type { BlockId } from "../items/types";
 
-/** Versión del test: forma parte del resultado y, en el paso 4, de la atestación on-chain. */
+/** Test version: part of the result and, in step 4, of the on-chain attestation. */
 export const TEST_VERSION = "0.1.0";
-/** Fase de calibración actual (ver especificación). Hasta la fase 2 no se certifica. */
+/** Current calibration phase (see spec). Nothing is certified before phase 2. */
 export const CALIBRATION_PHASE = 0;
 
 export interface BlockPlan {
@@ -10,11 +10,11 @@ export interface BlockPlan {
   title: string;
   description: string;
   practice: number;
-  /** Nivel de dificultad (1–5) de cada ítem puntuable; en matrices es adaptativo. */
+  /** Difficulty level (1–5) of each scored item; adaptive in the matrix block. */
   levels: number[];
   limitSec: number;
   adaptive?: boolean;
-  /** Posiciones (0-based) del bloque de series que son de letras. */
+  /** Positions (0-based) in the series block that use letters. */
   letterPositions?: number[];
 }
 
@@ -60,7 +60,7 @@ export interface StepInfo {
   block: BlockPlan;
   blockIndex: number;
   practice: boolean;
-  /** Índice dentro de la parte (práctica o puntuable) del bloque. */
+  /** Index within the practice or scored part of the block. */
   index: number;
 }
 
@@ -71,10 +71,10 @@ export const STEPS: StepInfo[] = PLAN.flatMap((block, blockIndex) => [
 
 export const SCORED_ITEMS = PLAN.reduce((n, b) => n + b.levels.length, 0);
 
-/** Tolerancia de red sobre el tiempo límite de cada ítem. */
+/** Network grace on top of each item's time limit. */
 export const TIME_GRACE_MS = 4000;
-/** Por debajo de esto, una respuesta se marca como adivinanza rápida. */
+/** Below this, a response is flagged as a rapid guess. */
 export const RAPID_GUESS_MS = 2000;
 export const MAX_RAPID_GUESS_RATIO = 0.2;
-/** Duración máxima de una sesión. */
+/** Maximum session duration. */
 export const SESSION_TTL_MS = 2 * 60 * 60 * 1000;

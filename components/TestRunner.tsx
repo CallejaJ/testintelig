@@ -26,7 +26,7 @@ async function post<T>(url: string, body: unknown): Promise<T> {
   return json as T;
 }
 
-/** Espera a que las imágenes estén listas para que el tiempo no corra mientras cargan. */
+/** Waits for images so the timer does not run while they load. */
 async function preload(item: ServedItem) {
   if (item.view.kind !== "matrix") return;
   await Promise.all(
@@ -36,7 +36,7 @@ async function preload(item: ServedItem) {
   );
 }
 
-/** Pantallas intermedias: presentación de cada bloque y paso de práctica a preguntas puntuables. */
+/** Interstitial screens: block intros and the switch from practice to scored items. */
 const needsInterstitial = (step: number) => {
   const s = STEPS[step];
   return s && s.index === 0;

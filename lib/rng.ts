@@ -1,7 +1,7 @@
 /**
  * Generador pseudoaleatorio determinista (mulberry32).
- * Todo ítem generado se puede reproducir a partir de (semilla de sesión, paso),
- * lo que permite auditar una sesión y, en el paso 4, certificar su resultado.
+ * Every generated item can be reproduced from (session seed, step), which makes
+ * a session auditable and, in step 4, certifiable.
  */
 export type Rng = () => number;
 

@@ -2,7 +2,7 @@ import type { ItemParams } from "../irt/model";
 
 export type BlockId = "matrices" | "series" | "rotation" | "verbal";
 
-/** Polígono 2D ya proyectado; shade 0 = cara superior, 1 = izquierda, 2 = derecha. */
+/** Projected 2D polygon; shade 0 = top face, 1 = left, 2 = right. */
 export interface Face {
   points: [number, number][];
   shade: 0 | 1 | 2;
@@ -13,7 +13,7 @@ export interface Drawing {
   viewBox: [number, number, number, number];
 }
 
-/** Lo que ve el cliente: nunca incluye la respuesta correcta. */
+/** What the client sees: never includes the correct answer. */
 export type ItemView =
   | { kind: "matrix"; matrix: string; options: string[] }
   | { kind: "series"; terms: string[]; options: string[] }
@@ -21,16 +21,16 @@ export type ItemView =
   | { kind: "verbal"; instruction: string; stem: string; options: string[] };
 
 export interface GeneratedItem {
-  /** Identificador estable y reproducible del ítem. */
+  /** Stable, reproducible item id. */
   id: string;
   block: BlockId;
   view: ItemView;
-  /** Índice de la opción correcta dentro de view.options. */
+  /** Index of the correct option in view.options. */
   key: number;
   params: ItemParams;
-  /** Rasgos de dificultad (fase 0 de calibración). */
+  /** Difficulty features (calibration phase 0). */
   features: Record<string, number | string>;
 }
 
-/** Discriminación supuesta para ítems propios aún sin calibrar (conservadora). */
+/** Assumed discrimination for uncalibrated in-house items (conservative). */
 export const UNCALIBRATED_A = 0.8;
