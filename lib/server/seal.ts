@@ -2,8 +2,8 @@ import "server-only";
 import { createCipheriv, createDecipheriv, createHash, randomBytes } from "node:crypto";
 
 /**
- * Sellado AES-256-GCM: el estado de la sesión viaja cifrado y autenticado,
- * así el cliente no puede leer las claves de respuesta ni alterar su historial.
+ * AES-256-GCM sealing: session state travels encrypted and authenticated, so the
+ * client can neither read answer keys nor alter its history.
  */
 function key(): Buffer {
   const secret = process.env.SESSION_SECRET;

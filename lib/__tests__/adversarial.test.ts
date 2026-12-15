@@ -1,6 +1,6 @@
 /**
- * Pruebas adversarias: intentan romper el test o hacer trampas como lo haría un usuario
- * malicioso. Si alguna falla, se arregla el código, no la prueba.
+ * Adversarial tests: they try to break the test or cheat the way a malicious user
+ * would. If one fails, fix the code, not the test.
  */
 import { canonical, generateRotationWithShapes, allCubesVisible, type Vec3 } from "@/lib/items/rotation";
 import { generateSeries, SPANISH_ALPHABET } from "@/lib/items/series";
@@ -20,8 +20,8 @@ beforeAll(() => {
 
 // ---------- Servicio HTTP: tokens y repeticiones ----------
 
-describe("tokens de sesión", () => {
-  it("rechaza un token manipulado (un solo byte cambiado)", async () => {
+describe("session tokens", () => {
+  it("rejects a tampered token (one byte changed)", async () => {
     const { startTest, nextItem } = await import("@/lib/server/test-service");
     const { token } = startTest(0);
     const bytes = Buffer.from(token, "base64url");
@@ -29,13 +29,13 @@ describe("tokens de sesión", () => {
     await expect(nextItem(bytes.toString("base64url"), 1)).rejects.toThrow(SessionError);
   });
 
-  it("rechaza basura, tokens vacíos, no-strings y tokens enormes", async () => {
+  it("rejects garbage, empty tokens, non-strings and huge tokens", async () => {
     const { nextItem } = await import("@/lib/server/test-service");
     for (const bad of ["", "abc", null, undefined, 42, {}, "x".repeat(100_000)])
       await expect(nextItem(bad, 1)).rejects.toThrow(SessionError);
   });
 
-  it("no acepta un token sellado con otra clave", async () => {
+  it("rejects a token sealed with another key", async () => {
     const { startTest, nextItem } = await import("@/lib/server/test-service");
     const { token } = startTest(0);
     process.env.SESSION_SECRET = "otra-clave";
@@ -46,14 +46,14 @@ describe("tokens de sesión", () => {
     }
   });
 
-  it("no acepta el token de resultado como token de sesión", async () => {
+  it("rejects the result token as a session token", async () => {
     const { seal } = await import("@/lib/server/seal");
     const { nextItem } = await import("@/lib/server/test-service");
     const forged = seal("result/v1", createSession("s", "x", 0));
     await expect(nextItem(forged, 1)).rejects.toThrow(SessionError);
   });
 
-  it("no deja responder dos veces la misma pregunta reutilizando un token antiguo", async () => {
+  it("does not allow answering the same item twice by reusing an old token", async () => {
     const { startTest, nextItem, submitAnswer } = await import("@/lib/server/test-service");
     const t0 = startTest(0).token;
     const { token, item } = await nextItem(t0, 1);
@@ -61,14 +61,14 @@ describe("tokens de sesión", () => {
     await expect(submitAnswer(token, { step: item.step, choice: 1, rtMs: 3000 }, 3500)).rejects.toThrow(SessionError);
   });
 
-  it("no deja pedir otra pregunta distinta para el mismo paso con el mismo token", async () => {
+  it("does not serve a different item for the same step with the same token", async () => {
     const { startTest, nextItem } = await import("@/lib/server/test-service");
     const t0 = startTest(0).token;
     await nextItem(t0, 1);
     await expect(nextItem(t0, 2)).rejects.toThrow(SessionError);
   });
 
-  it("no permite usar el resultado final como oráculo probando opciones en la última pregunta", async () => {
+  it("does not let the final result act as an oracle by trying options on the last item", async () => {
     const { startTest, nextItem, submitAnswer } = await import("@/lib/server/test-service");
     let token = startTest(0).token;
     let now = 1;
@@ -86,28 +86,28 @@ describe("tokens de sesión", () => {
 
 // ---------- Motor ----------
 
-describe("motor: entradas hostiles", () => {
+describe("engine: hostile input", () => {
   const fresh = () => serve(createSession("s", "seed", 0), 0, mars).state;
 
-  it("rechaza opciones fraccionarias, negativas, NaN o fuera de rango", () => {
+  it("rejects fractional, negative, NaN or out-of-range choices", () => {
     const s = fresh();
     for (const choice of [1.5, -1, Number.NaN, Infinity, 4, 99])
       expect(() => answer(s, { step: 0, choice, rtMs: 3000 }, 3000)).toThrow(SessionError);
   });
 
-  it("no se puede inflar el tiempo de respuesta para esquivar el filtro de adivinanza rápida", () => {
+  it("cannot inflate response time to dodge the rapid-guess filter", () => {
     const s = fresh();
     const out = answer(s, { step: 0, choice: 0, rtMs: 60_000 }, 500);
     expect(out.state.responses[0].rtMs).toBe(500);
   });
 
-  it("un tiempo negativo o no numérico no rompe nada", () => {
+  it("a negative or non-numeric time breaks nothing", () => {
     const s = fresh();
     expect(answer(s, { step: 0, choice: 0, rtMs: -5 }, 3000).state.responses[0].rtMs).toBe(0);
     expect(answer(s, { step: 0, choice: 0, rtMs: Number.NaN }, 3000).state.responses[0].rtMs).toBe(0);
   });
 
-  it("justo en el límite + margen aún vale; un milisegundo después ya no", () => {
+  it("exactly at limit + grace still counts; one millisecond later does not", () => {
     const s = fresh();
     const cur = s.current!;
     const atLimit = answer(s, { step: 0, choice: cur.key, rtMs: 1 }, cur.limitMs + TIME_GRACE_MS);
@@ -116,18 +116,18 @@ describe("motor: entradas hostiles", () => {
     expect(late.state.responses[0].correct).toBe(false);
   });
 
-  it("no se puede pedir otra pregunta sin responder la actual ni responder sin pregunta", () => {
+  it("cannot request a new item without answering the current one, nor answer without an item", () => {
     const s = fresh();
     expect(() => serve(s, 1, mars)).toThrow(SessionError);
     const answered = answer(s, { step: 0, choice: 0, rtMs: 3000 }, 3000).state;
     expect(() => answer(answered, { step: 1, choice: 0, rtMs: 3000 }, 4000)).toThrow(SessionError);
   });
 
-  it("una sesión caducada no sirve más preguntas", () => {
+  it("an expired session serves no more items", () => {
     expect(() => serve(createSession("s", "x", 0), SESSION_TTL_MS + 1, mars)).toThrow(SessionError);
   });
 
-  it("las preguntas de práctica no cambian la puntuación", () => {
+  it("practice items do not change the score", () => {
     const play = (practiceRight: boolean) => {
       let now = 0;
       let s = createSession("s", "same-seed", 0);
@@ -143,17 +143,17 @@ describe("motor: entradas hostiles", () => {
     expect(play(true)).toBeCloseTo(play(false), 10);
   });
 
-  it("lo que recibe el cliente no contiene la clave ni los parámetros del ítem", () => {
+  it("what the client receives has no answer key or item parameters", () => {
     const { item } = serve(createSession("s", "x", 0), 0, mars);
     const json = JSON.stringify(item);
     expect(json).not.toMatch(/"key"|"a":|"b":|"c":|mars:|template/);
   });
 
-  it("la posición de la respuesta correcta no es predecible", () => {
+  it("the position of the correct answer is not predictable", () => {
     const counts = [0, 0, 0, 0];
     for (let i = 0; i < 400; i++) {
       const s = serve(createSession("s", `seed-${i}`, 0), 0, mars).state;
-      // paso 0 = práctica de matrices; avanzamos hasta el primer ítem puntuable
+      // step 0 = matrix practice; advance to the first scored item
       let st = answer(s, { step: 0, choice: 0, rtMs: 3000 }, 3000).state;
       st = serve(st, 3000, mars).state;
       st = answer(st, { step: 1, choice: 0, rtMs: 3000 }, 6000).state;
@@ -164,9 +164,9 @@ describe("motor: entradas hostiles", () => {
   });
 });
 
-// ---------- Ítems: ambigüedad y corrección ----------
+// ---------- Items: ambiguity and correctness ----------
 
-/** Reglas alternativas sencillas que una persona razonable podría ver en la serie. */
+/** Simple alternative rules a reasonable person could see in the series. */
 function alternativeContinuations(t: number[]): number[] {
   const out: number[] = [];
   const n = t.length;
@@ -180,7 +180,7 @@ function alternativeContinuations(t: number[]): number[] {
   }
   if (t.slice(2).every((x, i) => x === t[i] + t[i + 1])) out.push(t[n - 1] + t[n - 2]);
   if (n >= 5) {
-    // dos series intercaladas, cada una aritmética
+    // two interleaved series, each arithmetic
     const even = t.filter((_, i) => i % 2 === 0), odd = t.filter((_, i) => i % 2 === 1);
     const ar = (s: number[]) => s.length >= 2 && s.slice(1).every((x, i) => x - s[i] === s[1] - s[0]);
     if (ar(even) && ar(odd)) {
@@ -191,9 +191,9 @@ function alternativeContinuations(t: number[]): number[] {
   return out;
 }
 
-describe("series: no hay dos respuestas defendibles", () => {
+describe("series: no two defensible answers", () => {
   for (const letters of [false, true])
-    it(`${letters ? "letras" : "números"}: ninguna regla sencilla alternativa lleva a un distractor`, () => {
+    it(`${letters ? "letters" : "numbers"}: no simple alternative rule leads to a distractor`, () => {
       const problems: string[] = [];
       for (let level = 1; level <= 5; level++)
         for (let i = 0; i < 300; i++) {
@@ -205,12 +205,12 @@ describe("series: no hay dos respuestas defendibles", () => {
           const alts = alternativeContinuations(terms);
           for (const alt of alts)
             if (alt !== answerValue && item.view.options.map(toNum).includes(alt))
-              problems.push(`${item.features.rule}: ${item.view.terms.join(",")} → ${item.view.options[item.key]} pero también ${alt}`);
+              problems.push(`${item.features.rule}: ${item.view.terms.join(",")} → ${item.view.options[item.key]} but also ${alt}`);
         }
       expect(problems.slice(0, 5)).toEqual([]);
     });
 
-  it("la respuesta correcta sigue la regla sencilla cuando la serie la tiene", () => {
+  it("the correct answer follows the simple rule when the series has one", () => {
     const problems: string[] = [];
     for (let level = 1; level <= 5; level++)
       for (let i = 0; i < 300; i++) {
@@ -225,8 +225,8 @@ describe("series: no hay dos respuestas defendibles", () => {
   });
 });
 
-describe("rotación: comprobación geométrica independiente", () => {
-  it("la opción correcta es la misma figura y ningún distractor lo es", () => {
+describe("rotation: independent geometric check", () => {
+  it("the correct option is the same figure and no distractor is", () => {
     for (let level = 1; level <= 5; level++)
       for (let i = 0; i < 40; i++) {
         const { item, reference, options } = generateRotationWithShapes({ seed: `geo-${level}-${i}`, level });
@@ -238,23 +238,23 @@ describe("rotación: comprobación geométrica independiente", () => {
       }
   });
 
-  it("un cubo totalmente tapado por otros se detecta", () => {
-    // Bloque 2×2×2 con un cubo extra justo detrás (lado opuesto a quien mira)
+  it("a cube fully hidden by others is detected", () => {
+    // 2×2×2 block with an extra cube right behind it (side away from the viewer)
     const block: Vec3[] = [];
     for (const x of [1, 2]) for (const y of [1, 2]) for (const z of [1, 2]) block.push([x, y, z]);
-    expect(allCubesVisible([[0, 0, 0], ...block])).toBe(false); // escondido detrás
-    // Cubo cuya única cara visible (la de arriba) tapa otro cubo encima: no se ve nada de él
+    expect(allCubesVisible([[0, 0, 0], ...block])).toBe(false); // hidden behind
+    // A cube whose only visible face (the top) is covered by a cube above: nothing of it shows
     expect(allCubesVisible([[0, 0, 0], [1, 0, 0], [0, 1, 0], [1, 1, 0], [0, 0, 1]])).toBe(false);
-    // Una fila y una L planas: se ven todos los cubos
+    // A flat row and a flat L: every cube is visible
     expect(allCubesVisible([[0, 0, 0], [1, 0, 0], [2, 0, 0]])).toBe(true);
     expect(allCubesVisible([[0, 0, 0], [1, 0, 0], [1, 1, 0], [1, 2, 0]])).toBe(true);
   });
 });
 
-// ---------- Puntuación y compromiso ----------
+// ---------- Scoring and commitment ----------
 
-describe("puntuación en extremos", () => {
-  it("todo acierto o todo fallo en ítems muy difíciles/fáciles da valores finitos y recortados", () => {
+describe("scoring at the extremes", () => {
+  it("all correct or all wrong on very hard/easy items gives finite, clamped values", () => {
     const hard = Array.from({ length: 40 }, () => ({ a: 2.5, b: 4, c: 0.25, u: 1 as const }));
     const easy = Array.from({ length: 40 }, () => ({ a: 2.5, b: -4, c: 0.25, u: 0 as const }));
     for (const rs of [hard, easy]) {
@@ -267,7 +267,7 @@ describe("puntuación en extremos", () => {
     }
   });
 
-  it("contestar todo al azar no da un CI medio", () => {
+  it("answering everything at random does not give an average IQ", () => {
     let sum = 0;
     for (let rep = 0; rep < 30; rep++) {
       let now = 0;
@@ -284,12 +284,12 @@ describe("puntuación en extremos", () => {
   });
 });
 
-describe("compromiso criptográfico", () => {
-  it("el JSON canónico no depende del orden de las claves", () => {
+describe("cryptographic commitment", () => {
+  it("canonical JSON does not depend on key order", () => {
     expect(canonicalJson({ b: 1, a: [2, { d: 3, c: 4 }] })).toBe(canonicalJson({ a: [2, { c: 4, d: 3 }], b: 1 }));
   });
 
-  it("cambiar el CI cambia el hash", async () => {
+  it("changing the IQ changes the hash", async () => {
     let now = 0;
     let s = createSession("s", "h", 0);
     for (let i = 0; i < STEPS.length; i++) {
@@ -302,8 +302,8 @@ describe("compromiso criptográfico", () => {
   });
 });
 
-describe("registro anti-repetición", () => {
-  it("memoria: una clave solo se reclama una vez hasta que caduca", async () => {
+describe("anti-replay ledger", () => {
+  it("memory: a key can be claimed only once until it expires", async () => {
     const { MemoryLedger } = await import("@/lib/server/step-ledger");
     const l = new MemoryLedger();
     expect(await l.claim("k", 1000, 0)).toBe(true);
@@ -311,7 +311,7 @@ describe("registro anti-repetición", () => {
     expect(await l.claim("k", 1000, 1001)).toBe(true);
   });
 
-  it("Upstash: envía SET NX PX y respeta la respuesta de Redis", async () => {
+  it("Upstash: sends SET NX PX and honors the Redis reply", async () => {
     const { UpstashLedger } = await import("@/lib/server/step-ledger");
     const calls: unknown[] = [];
     let first = true;
@@ -327,7 +327,7 @@ describe("registro anti-repetición", () => {
     expect(calls[0]).toEqual(["SET", "testintelig:step:s:answer:3", "1", "NX", "PX", "5000"]);
   });
 
-  it("Upstash: si Redis falla, no deja pasar (falla cerrado)", async () => {
+  it("Upstash: if Redis fails, nothing gets through (fails closed)", async () => {
     const { UpstashLedger } = await import("@/lib/server/step-ledger");
     const l = new UpstashLedger("https://redis.example", "tok", (async () => new Response("", { status: 500 })) as unknown as typeof fetch);
     await expect(l.claim("x", 1)).rejects.toThrow();

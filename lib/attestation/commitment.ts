@@ -1,12 +1,12 @@
 import type { TestResult } from "../assessment/result";
 
 /**
- * Compromiso criptográfico del resultado (paso 4: certificación on-chain).
+ * Cryptographic commitment to the result (step 4: on-chain certification).
  *
- * En la cadena solo se publicará este hash, nunca datos personales:
- *   commitment = SHA-256( JSON canónico del resultado ‖ sal )
- * La persona conserva la sal y el resultado; con ellos cualquiera puede comprobar
- * que el hash publicado corresponde a esa puntuación, versión del test y fecha.
+ * Only this hash will be published on-chain, never personal data:
+ *   commitment = SHA-256( canonical JSON of the result ‖ salt )
+ * The person keeps the salt and the result; with them anyone can check that the
+ * published hash matches that score, test version and date.
  */
 export interface ResultClaim {
   testVersion: string;
@@ -32,7 +32,7 @@ export function claimOf(result: TestResult): ResultClaim {
   };
 }
 
-/** Serialización determinista: claves ordenadas, sin espacios. */
+/** Deterministic serialization: sorted keys, no whitespace. */
 export function canonicalJson(value: unknown): string {
   if (Array.isArray(value)) return `[${value.map(canonicalJson).join(",")}]`;
   if (value && typeof value === "object")
@@ -45,7 +45,7 @@ export function canonicalJson(value: unknown): string {
 
 const hex = (buf: ArrayBuffer) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
 
-/** Devuelve el hash como 0x… (bytes32), listo para un esquema EAS. */
+/** Returns the hash as 0x… (bytes32), ready for an EAS schema. */
 export async function commitmentOf(claim: ResultClaim, saltHex: string): Promise<`0x${string}`> {
   const data = new TextEncoder().encode(`${canonicalJson(claim)}|${saltHex}`);
   return `0x${hex(await crypto.subtle.digest("SHA-256", data))}`;

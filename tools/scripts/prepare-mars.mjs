@@ -1,6 +1,6 @@
-// Prepara el banco MaRs-IB: copia las imágenes con nombres opacos a public/m
-// y genera el manifiesto privado del servidor con los parámetros TRI.
-// Uso: node tools/scripts/prepare-mars.mjs <stats.csv de ndawlab/mars-irt> <carpeta images de mars-ib-cat>
+// Prepares the MaRs-IB bank: copies the images to public/m under opaque names and
+// writes the server-only manifest with the IRT parameters.
+// Usage: node tools/scripts/prepare-mars.mjs <ndawlab/mars-irt stats.csv> <mars-ib-cat images folder>
 import { readFileSync, writeFileSync, mkdirSync, copyFileSync, existsSync } from "node:fs";
 import { randomBytes } from "node:crypto";
 import path from "node:path";
@@ -41,7 +41,7 @@ const items = rows.map((line) => {
     b: Math.round((beta / alpha) * 10000) / 10000,
     c: Number(r.gamma),
     matrix: opaque(`${base}.avif`),
-    // options[0] es la respuesta correcta (T1 en el banco original)
+    // options[0] is the correct answer (T1 in the original bank)
     options: [1, 2, 3, 4].map((k) => opaque(`${r.item}_T${k}_ss${r.shape_set}_${r.distractor}.avif`)),
   };
 });

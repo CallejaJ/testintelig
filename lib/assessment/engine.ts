@@ -9,9 +9,9 @@ import { createRng, pick } from "../rng";
 import { PLAN, STEPS, TEST_VERSION, TIME_GRACE_MS, SESSION_TTL_MS, type StepInfo } from "./plan";
 
 /**
- * Motor del test como máquina de estados pura y serializable.
- * El servidor guarda el estado cifrado (ver src/server/session-token.ts) y nunca
- * envía al cliente la clave de respuesta.
+ * Test engine as a pure, serializable state machine.
+ * The server keeps the state encrypted (see lib/server/seal.ts) and never sends
+ * the answer key to the client.
  */
 export interface ResponseRecord {
   step: number;
@@ -21,7 +21,7 @@ export interface ResponseRecord {
   choice: number | null;
   correct: boolean;
   timedOut: boolean;
-  /** Tiempo de respuesta medido por el cliente (ms), acotado por el del servidor. */
+  /** Response time measured by the client (ms), capped by the server's measure. */
   rtMs: number;
   a: number;
   b: number;
@@ -71,7 +71,7 @@ export interface ServedItem {
   view: ItemView;
 }
 
-/** Inyectado por el servidor: el banco MaRs-IB solo existe allí. */
+/** Injected by the server: the MaRs-IB bank only exists there. */
 export interface MarsProvider {
   select(theta: number, usedTemplates: readonly number[], seed: string): GeneratedItem & { template?: number };
   practice(index: number, seed: string): GeneratedItem;
@@ -135,7 +135,7 @@ function generate(state: SessionState, info: StepInfo, mars: MarsProvider): Gene
   }
 }
 
-/** Sirve el ítem del paso actual; el tiempo límite empieza a contar aquí. */
+/** Serves the item for the current step; the time limit starts here. */
 export function serve(
   state: SessionState,
   now: number,
@@ -188,7 +188,7 @@ export function serve(
 
 export interface AnswerOutcome {
   state: SessionState;
-  /** Solo en ítems de práctica: se enseña si acertó y cuál era la correcta. */
+  /** Practice items only: shows whether the answer was right and which one was correct. */
   feedback?: { correct: boolean; key: number };
 }
 

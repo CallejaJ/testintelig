@@ -2,8 +2,8 @@ import { createRng, pick, randInt, shuffle, type Rng } from "../rng";
 import { UNCALIBRATED_A, type GeneratedItem } from "./types";
 
 /**
- * Generador de series numéricas y de letras.
- * Niveles 1–5: cuantas más reglas combina la serie, más difícil (fase 0: b a priori).
+ * Number and letter series generator.
+ * Levels 1–5: the more rules a series combines, the harder it is (phase 0: prior b).
  */
 export const SPANISH_ALPHABET = "ABCDEFGHIJKLMNÑOPQRSTUVWXYZ";
 const N_OPTIONS = 6;
@@ -11,7 +11,7 @@ const N_OPTIONS = 6;
 interface Rule {
   name: string;
   level: number;
-  /** Devuelve los términos (el último es la respuesta) o null si no vale. */
+  /** Returns the terms (the last one is the answer) or null if unusable. */
   make: (rng: Rng) => number[] | null;
 }
 
@@ -130,7 +130,7 @@ function build(start: number, n: number, next: (prev: number, i: number) => numb
   return t;
 }
 
-/** b a priori: nivel 1 ≈ −1,6 … nivel 5 ≈ +1,6; las letras se consideran algo más difíciles. */
+/** Prior b: level 1 ≈ −1.6 … level 5 ≈ +1.6; letters count as slightly harder. */
 export function priorDifficulty(level: number, letters: boolean) {
   return Math.round((-2.4 + 0.8 * level + (letters ? 0.2 : 0)) * 100) / 100;
 }
@@ -140,7 +140,7 @@ function numericDistractors(rng: Rng, terms: number[], answer: number): number[]
   const prevDiff = last - terms[terms.length - 3];
   const candidates = [
     answer + 1, answer - 1, answer + 2, answer - 2,
-    last + prevDiff, // continúa la última diferencia
+    last + prevDiff, // continues the last difference
     answer + prevDiff, answer - prevDiff,
     last * 2, answer + 10, answer - 10, Math.round(answer * 1.5), answer + 3,
   ];

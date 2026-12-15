@@ -6,7 +6,7 @@ import { VERBAL_BANK } from "@/lib/items/verbal-bank";
 describe("series", () => {
   for (const letters of [false, true])
     for (let level = 1; level <= 5; level++)
-      it(`${letters ? "letras" : "números"} nivel ${level}: 6 opciones distintas y una sola correcta`, () => {
+      it(`${letters ? "letters" : "numbers"} level ${level}: 6 distinct options and exactly one correct`, () => {
         for (let i = 0; i < 200; i++) {
           const item = generateSeries({ seed: `t${level}-${i}`, level, letters });
           if (item.view.kind !== "series") throw new Error();
@@ -16,29 +16,29 @@ describe("series", () => {
           expect(item.view.terms.length).toBeGreaterThanOrEqual(5);
         }
       });
-  it("es determinista con la misma semilla", () => {
+  it("is deterministic with the same seed", () => {
     expect(generateSeries({ seed: "x", level: 3, letters: false })).toEqual(generateSeries({ seed: "x", level: 3, letters: false }));
   });
 });
 
-describe("rotación 3D", () => {
-  it("hay 24 rotaciones con la distribución de ángulos correcta", () => {
+describe("3D rotation", () => {
+  it("there are 24 rotations with the correct angle distribution", () => {
     expect(ROTATIONS).toHaveLength(24);
     const count = (a: number) => ROTATIONS.filter((r) => rotationAngle(r) === a).length;
     expect([count(0), count(90), count(120), count(180)]).toEqual([1, 6, 8, 9]);
   });
-  it("detecta un cubo tapado por otro", () => {
-    // Dos cubos alineados con la dirección de visión: el de atrás queda casi oculto
+  it("detects a cube hidden by another", () => {
+    // Two cubes aligned with the view direction: the back one is almost hidden
     expect(allCubesVisible([[0, 0, 0], [1, 1, 1]] as [number, number, number][], 0.9)).toBe(false);
     expect(allCubesVisible([[0, 0, 0], [1, 0, 0]] as [number, number, number][])).toBe(true);
   });
-  it("una figura quiral no coincide con su espejo", () => {
+  it("a chiral figure does not match its mirror image", () => {
     const s: [number, number, number][] = [[0, 0, 0], [1, 0, 0], [1, 1, 0], [1, 1, 1]];
     expect(isChiral(s)).toBe(true);
     expect(canonical(s)).not.toBe(canonical(mirror(s)));
   });
   for (let level = 1; level <= 5; level++)
-    it(`nivel ${level}: 6 opciones, todas distintas a la vista`, () => {
+    it(`level ${level}: 6 options, all visually distinct`, () => {
       for (let i = 0; i < 40; i++) {
         const item = generateRotation({ seed: `r${level}-${i}`, level });
         if (item.view.kind !== "rotation") throw new Error();
@@ -49,17 +49,17 @@ describe("rotación 3D", () => {
 });
 
 describe("verbal", () => {
-  it("todos los ítems tienen 5 opciones distintas", () => {
+  it("every item has 5 distinct options", () => {
     for (const v of VERBAL_BANK) expect(new Set(v.options).size).toBe(5);
   });
-  it("la clave apunta a la primera opción del banco tras barajar", () => {
+  it("the key points to the bank's first option after shuffling", () => {
     for (const v of VERBAL_BANK) {
       const item = presentVerbal(v, "s");
       if (item.view.kind !== "verbal") throw new Error();
       expect(item.view.options[item.key]).toBe(v.options[0]);
     }
   });
-  it("hay ítems suficientes en cada nivel para un formulario", () => {
+  it("each level has enough items for a form", () => {
     for (let level = 1; level <= 5; level++) expect(VERBAL_BANK.filter((v) => v.level === level).length).toBeGreaterThanOrEqual(4);
   });
 });

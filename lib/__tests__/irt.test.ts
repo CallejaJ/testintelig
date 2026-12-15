@@ -1,11 +1,11 @@
 import { eap, information, probability } from "@/lib/irt/model";
 import { normalCdf, toIq } from "@/lib/irt/score";
 
-describe("modelo 3PL", () => {
+describe("3PL model", () => {
   it("P(θ=b) = c + (1−c)/2", () => {
     expect(probability({ a: 1.3, b: 0.4, c: 0.25 }, 0.4)).toBeCloseTo(0.625, 10);
   });
-  it("la información es máxima cerca de b (algo por encima con c > 0)", () => {
+  it("information peaks near b (slightly above when c > 0)", () => {
     const item = { a: 1.5, b: 0, c: 0.25 };
     const grid = Array.from({ length: 401 }, (_, i) => -4 + i * 0.02);
     const best = grid.reduce((m, t) => (information(item, t) > information(item, m) ? t : m));
@@ -15,19 +15,19 @@ describe("modelo 3PL", () => {
 });
 
 describe("EAP", () => {
-  it("sin respuestas devuelve el prior N(0,1)", () => {
+  it("with no responses returns the N(0,1) prior", () => {
     const e = eap([]);
     expect(e.theta).toBeCloseTo(0, 3);
     expect(e.se).toBeCloseTo(1, 2);
   });
-  it("más aciertos ⇒ θ mayor y el SE baja con más ítems", () => {
+  it("more correct answers give higher θ and SE drops with more items", () => {
     const items = Array.from({ length: 30 }, (_, i) => ({ a: 1.2, b: -2 + (i * 4) / 29, c: 0.2 }));
     const low = eap(items.map((p, i) => ({ ...p, u: (i < 8 ? 1 : 0) as 0 | 1 })));
     const high = eap(items.map((p, i) => ({ ...p, u: (i < 24 ? 1 : 0) as 0 | 1 })));
     expect(high.theta).toBeGreaterThan(low.theta + 1);
     expect(high.se).toBeLessThan(0.6);
   });
-  it("recupera θ verdadero en simulación (sesgo pequeño)", () => {
+  it("recovers true θ in simulation (small bias)", () => {
     let seed = 7;
     const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
     const items = Array.from({ length: 40 }, (_, i) => ({ a: 1.3, b: -2.5 + (i * 5) / 39, c: 0.2 }));
@@ -40,13 +40,13 @@ describe("EAP", () => {
   });
 });
 
-describe("conversión a CI", () => {
-  it("Φ es correcta en puntos conocidos", () => {
+describe("IQ conversion", () => {
+  it("Φ is correct at known points", () => {
     expect(normalCdf(0)).toBeCloseTo(0.5, 6);
     expect(normalCdf(1.6448536)).toBeCloseTo(0.95, 5);
     expect(normalCdf(-1)).toBeCloseTo(0.158655, 5);
   });
-  it("CI = 100 + 15θ con IC90 = ±1,645·15·SE", () => {
+  it("IQ = 100 + 15θ with CI90 = ±1.645·15·SE", () => {
     const s = toIq({ theta: 1, se: 0.3 });
     expect(s.iq).toBe(115);
     expect(s.ci90).toEqual([Math.round(115 - 7.4022), Math.round(115 + 7.4022)]);

@@ -5,8 +5,8 @@ import { information } from "@/lib/irt/model";
 import type { GeneratedItem } from "@/lib/items/types";
 
 /**
- * Banco MaRs-IB (Chierchia et al. 2019) con parámetros 3PL de Zorowitz et al. (2023).
- * Solo vive en el servidor: el manifiesto dice qué imagen es la respuesta correcta.
+ * MaRs-IB bank (Chierchia et al. 2019) with 3PL parameters from Zorowitz et al. (2023).
+ * Server-only: the manifest says which image is the correct answer.
  */
 interface MarsItem {
   id: number;
@@ -19,7 +19,7 @@ interface MarsItem {
   b: number;
   c: number;
   matrix: string;
-  options: string[]; // options[0] es la correcta
+  options: string[]; // options[0] is the correct one
 }
 
 export const MARS_ITEMS: MarsItem[] = bank.items;
@@ -41,15 +41,15 @@ function present(item: MarsItem, rng: Rng): GeneratedItem {
 }
 
 /**
- * Selección adaptativa: máxima información en θ actual, al azar entre los 5 mejores
- * (randomesque) y sin repetir plantilla en la sesión.
+ * Adaptive selection: maximum information at the current θ, random among the top 5
+ * (randomesque), never repeating a template within the session.
  */
 export function selectMarsItem(theta: number, usedTemplates: readonly number[], seed: string): GeneratedItem {
   const rng = createRng(`mars:${seed}`);
   const candidates = MARS_ITEMS.filter((i) => !usedTemplates.includes(i.template))
     .map((item) => ({ item, info: information(item, theta) }))
     .sort((x, y) => y.info - x.info);
-  // Un solo clon por plantilla entre los mejores, para que el randomesque elija entre plantillas distintas
+  // One clone per template among the best, so randomesque picks between different templates
   const top: MarsItem[] = [];
   for (const { item } of candidates) {
     if (!top.some((t) => t.template === item.template)) top.push(item);

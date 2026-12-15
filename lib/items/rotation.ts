@@ -2,16 +2,16 @@ import { createRng, pick, randInt, shuffle, type Rng } from "../rng";
 import { UNCALIBRATED_A, type Drawing, type Face, type GeneratedItem } from "./types";
 
 /**
- * Generador de ítems de rotación mental 3D (estilo Shepard-Metzler).
- * Figura de cubos encadenados; hay que reconocer cuál de las opciones es la misma
- * figura girada. Los distractores son la imagen especular (girada) y figuras parecidas.
+ * 3D mental rotation item generator (Shepard-Metzler style).
+ * A chain of cubes; the task is to recognise which option is the same figure rotated.
+ * Distractors are its (rotated) mirror image and similar figures.
  */
 export type Vec3 = [number, number, number];
 type Mat3 = [Vec3, Vec3, Vec3];
 
 const N_OPTIONS = 6;
 
-// ---------- Geometría ----------
+// ---------- Geometry ----------
 
 const mul = (m: Mat3, v: Vec3): Vec3 => [
   m[0][0] * v[0] + m[0][1] * v[1] + m[0][2] * v[2],
@@ -29,7 +29,7 @@ const det = (m: Mat3) =>
 
 const trace = (m: Mat3) => m[0][0] + m[1][1] + m[2][2];
 
-/** Las 24 rotaciones del cubo: matrices de permutación con signo y determinante +1. */
+/** The 24 cube rotations: signed permutation matrices with determinant +1. */
 export const ROTATIONS: Mat3[] = (() => {
   const perms = [[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]];
   const out: Mat3[] = [];
@@ -45,7 +45,7 @@ export const ROTATIONS: Mat3[] = (() => {
   return out;
 })();
 
-/** Ángulo de una rotación según su traza: 3→0°, 1→90°, −1→180°, 0→120°. */
+/** Rotation angle from its trace: 3→0°, 1→90°, −1→180°, 0→120°. */
 export function rotationAngle(m: Mat3): 0 | 90 | 120 | 180 {
   const t = trace(m);
   return t === 3 ? 0 : t === 1 ? 90 : t === 0 ? 120 : 180;
@@ -64,7 +64,7 @@ const keyOf = (shape: Vec3[]) =>
     .sort()
     .join(";");
 
-/** Forma canónica invariante a rotaciones (y traslaciones). */
+/** Canonical form, invariant to rotations (and translations). */
 export function canonical(shape: Vec3[]): string {
   return ROTATIONS.map((r) => keyOf(transform(shape, r))).sort()[0];
 }
@@ -80,7 +80,7 @@ const is3D = (shape: Vec3[]) =>
 
 export const isChiral = (shape: Vec3[]) => canonical(shape) !== canonical(mirror(shape));
 
-/** Cadena de n cubos en brazos rectos de 1–3 cubos con giros de 90°. */
+/** Chain of n cubes in straight arms of 1–3 cubes with 90° turns. */
 function randomChain(rng: Rng, n: number): Vec3[] {
   const shape: Vec3[] = [[0, 0, 0]];
   let dir = pick(rng, DIRS);
@@ -123,7 +123,7 @@ function connected(shape: Vec3[]): boolean {
   return seen.size === shape.length;
 }
 
-/** Figura parecida: mueve un cubo a otra posición adyacente manteniendo la figura conectada. */
+/** Similar figure: moves one cube to another adjacent spot, keeping the figure connected. */
 function perturb(rng: Rng, shape: Vec3[]): Vec3[] | null {
   const movable = shape.filter((v) => connected(shape.filter((w) => w !== v)));
   if (!movable.length) return null;
@@ -138,12 +138,12 @@ function perturb(rng: Rng, shape: Vec3[]): Vec3[] | null {
   return normalize([...rest, pick(rng, spots)]);
 }
 
-// ---------- Proyección y dibujo ----------
+// ---------- Projection and drawing ----------
 
 const UX: [number, number] = [0.95, 0.35];
 const UY: [number, number] = [-0.7, 0.45];
 const UZ: [number, number] = [0, -1];
-/** Dirección de visión (núcleo de la proyección): caras visibles +x, +y, +z. */
+/** View direction (kernel of the projection): visible faces +x, +y, +z. */
 const VIEW: Vec3 = [0.7, 0.95, 0.6725];
 
 const project = ([x, y, z]: Vec3): [number, number] => [
@@ -170,7 +170,7 @@ export function draw(shape: Vec3[]): Drawing {
   const minX = Math.min(...xs) - pad, minY = Math.min(...ys) - pad;
   const w = Math.max(...xs) - minX + pad, h = Math.max(...ys) - minY + pad;
   const size = Math.round(Math.max(w, h) * 100) / 100;
-  // Centrado en un cuadro para que todas las opciones tengan la misma escala relativa
+  // Centered in a square so every option shares the same relative scale
   return {
     faces,
     viewBox: [Math.round((minX - (size - w) / 2) * 100) / 100, Math.round((minY - (size - h) / 2) * 100) / 100, size, size],
@@ -178,7 +178,7 @@ export function draw(shape: Vec3[]): Drawing {
 }
 
 const inside = (pt: [number, number], poly: [number, number][]) => {
-  // Polígonos convexos: el punto está dentro si queda del mismo lado de todas las aristas
+  // Convex polygons: a point is inside if it lies on the same side of every edge
   let sign = 0;
   for (let i = 0; i < poly.length; i++) {
     const [x1, y1] = poly[i], [x2, y2] = poly[(i + 1) % poly.length];
@@ -191,14 +191,14 @@ const inside = (pt: [number, number], poly: [number, number][]) => {
 };
 
 /**
- * ¿Se ve bien cada cubo? Muestrea puntos de sus caras visibles y comprueba si los
- * tapan cubos más cercanos. Evita orientaciones ambiguas con cubos ocultos.
+ * Is every cube visible enough? Samples points on its visible faces and checks
+ * whether closer cubes cover them. Avoids ambiguous orientations with hidden cubes.
  */
 export function allCubesVisible(shape: Vec3[], minFraction = 0.25): boolean {
   const depth = (v: Vec3) => v[0] * VIEW[0] + v[1] * VIEW[1] + v[2] * VIEW[2];
   const sorted = shape.slice().sort((a, b) => depth(a) - depth(b));
   const facesOf = sorted.map((c) => draw([c]).faces.map((f) => f.points));
-  // Caras realmente dibujadas (sin las que tocan a un vecino)
+  // Faces actually drawn (excluding those touching a neighbour)
   const drawnOf = sorted.map((c) => {
     const [x, y, z] = c;
     const out: [number, number][][] = [];
@@ -222,7 +222,7 @@ export function allCubesVisible(shape: Vec3[], minFraction = 0.25): boolean {
   });
 }
 
-/** Misma escala para todas las figuras de un ítem: un cubo mide lo mismo en todas. */
+/** Same scale for every figure in an item: a cube has the same size in all of them. */
 function sameScale(drawings: Drawing[]): Drawing[] {
   const size = Math.max(...drawings.map((d) => d.viewBox[2]));
   return drawings.map((d) => {
@@ -232,12 +232,12 @@ function sameScale(drawings: Drawing[]): Drawing[] {
   });
 }
 
-// ---------- Ítem ----------
+// ---------- Item ----------
 
 interface LevelSpec {
   cubes: number;
   angles: (90 | 120 | 180)[];
-  mirrors: number; // nº de distractores especulares
+  mirrors: number; // number of mirror-image distractors
 }
 
 export const ROTATION_LEVELS: Record<number, LevelSpec> = {
@@ -256,7 +256,7 @@ export function generateRotation(opts: { seed: string; level: number }): Generat
   return generateRotationWithShapes(opts).item;
 }
 
-/** Igual que generateRotation, pero devuelve también las figuras 3D (para auditoría y pruebas). */
+/** Like generateRotation, but also returns the 3D figures (for audits and tests). */
 export function generateRotationWithShapes({ seed, level }: { seed: string; level: number }): {
   item: GeneratedItem;
   reference: Vec3[];
@@ -264,7 +264,7 @@ export function generateRotationWithShapes({ seed, level }: { seed: string; leve
 } {
   const rng = createRng(`rotation:${seed}`);
   const spec = ROTATION_LEVELS[level] ?? ROTATION_LEVELS[3];
-  // Si una figura no admite orientaciones bien visibles, se prueba con otra (determinista)
+  // If a figure has no clearly visible orientations, try another one (deterministically)
   for (let attempt = 0; attempt < 50; attempt++) {
     const item = tryGenerate(rng, spec, level, seed);
     if (item) return item;
@@ -279,7 +279,7 @@ function tryGenerate(rng: Rng, spec: LevelSpec, level: number, seed: string): { 
 
   const similar: Vec3[][] = [];
   for (let i = 0; similar.length < N_OPTIONS - 1 - spec.mirrors && i < 2000; i++) {
-    // Se parte de la figura o de un distractor ya aceptado, para tener variedad
+    // Start from the figure or an accepted distractor, for variety
     const from = i % 3 === 0 || !similar.length ? (i % 2 === 0 ? base : mirrored) : pick(rng, similar);
     const p = perturb(rng, from);
     if (!p) continue;
@@ -294,10 +294,10 @@ function tryGenerate(rng: Rng, spec: LevelSpec, level: number, seed: string): { 
   if (!visibleRotations.length) return null;
   const refRot = pick(rng, visibleRotations);
   const angle = pick(rng, spec.angles);
-  // Cada opción aparece con un giro del mismo tipo respecto a la referencia: el ángulo no delata la respuesta
+  // Every option gets a rotation of the same kind relative to the reference, so the angle gives nothing away
   const orient = () => matMul(pick(rng, ROTATIONS.filter((r) => rotationAngle(r) === angle)), refRot);
 
-  // Ninguna opción puede verse idéntica a otra (dos especulares con el mismo giro, por ejemplo)
+  // No two options may look identical (e.g. two mirror images with the same rotation)
   const seen = new Set<string>();
   const place = (shape: Vec3[]) => {
     for (let i = 0; i < 100; i++) {
