@@ -1,5 +1,5 @@
-import { SessionError } from "@/lib/test/engine";
-import { nextItem } from "@/server/test-service";
+import { SessionError } from "@/lib/assessment/engine";
+import { nextItem } from "@/lib/server/test-service";
 
 export async function POST(request: Request) {
   const body = await request.json().catch(() => null);

@@ -1,4 +1,3 @@
-import { describe, expect, it } from "vitest";
 import { eap, information, probability } from "@/lib/irt/model";
 import { normalCdf, toIq } from "@/lib/irt/score";
 

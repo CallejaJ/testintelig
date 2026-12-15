@@ -1,4 +1,4 @@
-import type { TestResult } from "../test/result";
+import type { TestResult } from "../assessment/result";
 
 /**
  * Compromiso criptográfico del resultado (paso 4: certificación on-chain).

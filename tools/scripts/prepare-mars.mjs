@@ -1,13 +1,13 @@
 // Prepara el banco MaRs-IB: copia las imágenes con nombres opacos a public/m
 // y genera el manifiesto privado del servidor con los parámetros TRI.
-// Uso: node scripts/prepare-mars.mjs <stats.csv de ndawlab/mars-irt> <carpeta images de mars-ib-cat>
+// Uso: node tools/scripts/prepare-mars.mjs <stats.csv de ndawlab/mars-irt> <carpeta images de mars-ib-cat>
 import { readFileSync, writeFileSync, mkdirSync, copyFileSync, existsSync } from "node:fs";
 import { randomBytes } from "node:crypto";
 import path from "node:path";
 
 const [statsCsv, imagesDir] = process.argv.slice(2);
 if (!statsCsv || !imagesDir) throw new Error("uso: prepare-mars.mjs <stats.csv> <imagesDir>");
-const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
+const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..", "..");
 const outImg = path.join(root, "public", "m");
 mkdirSync(outImg, { recursive: true });
 
@@ -53,7 +53,7 @@ const training = [1, 2, 3].map((t) => ({
 }));
 
 writeFileSync(
-  path.join(root, "src", "server", "data", "mars-bank.json"),
+  path.join(root, "lib", "server", "data", "mars-bank.json"),
   JSON.stringify({ source: "MaRs-IB (Chierchia et al. 2019), parámetros TRI de Zorowitz et al. 2023", items, training }, null, 0) + "\n",
 );
 console.log(`ítems: ${items.length}, imágenes: ${names.size}`);

@@ -2,16 +2,15 @@
  * Pruebas adversarias: intentan romper el test o hacer trampas como lo haría un usuario
  * malicioso. Si alguna falla, se arregla el código, no la prueba.
  */
-import { beforeAll, describe, expect, it } from "vitest";
 import { canonical, generateRotationWithShapes, allCubesVisible, type Vec3 } from "@/lib/items/rotation";
 import { generateSeries, SPANISH_ALPHABET } from "@/lib/items/series";
-import { answer, createSession, serve, SessionError } from "@/lib/test/engine";
-import { computeResult } from "@/lib/test/result";
-import { STEPS, SESSION_TTL_MS, TIME_GRACE_MS } from "@/lib/test/plan";
+import { answer, createSession, serve, SessionError } from "@/lib/assessment/engine";
+import { computeResult } from "@/lib/assessment/result";
+import { STEPS, SESSION_TTL_MS, TIME_GRACE_MS } from "@/lib/assessment/plan";
 import { eap } from "@/lib/irt/model";
 import { toIq } from "@/lib/irt/score";
 import { canonicalJson, claimOf, commitmentOf } from "@/lib/attestation/commitment";
-import { marsPractice, marsTemplateOf, selectMarsItem } from "@/server/mars";
+import { marsPractice, marsTemplateOf, selectMarsItem } from "@/lib/server/mars";
 
 const mars = { select: selectMarsItem, practice: marsPractice, templateOf: marsTemplateOf };
 
@@ -23,7 +22,7 @@ beforeAll(() => {
 
 describe("tokens de sesión", () => {
   it("rechaza un token manipulado (un solo byte cambiado)", async () => {
-    const { startTest, nextItem } = await import("@/server/test-service");
+    const { startTest, nextItem } = await import("@/lib/server/test-service");
     const { token } = startTest(0);
     const bytes = Buffer.from(token, "base64url");
     bytes[bytes.length - 1] ^= 1;
@@ -31,13 +30,13 @@ describe("tokens de sesión", () => {
   });
 
   it("rechaza basura, tokens vacíos, no-strings y tokens enormes", async () => {
-    const { nextItem } = await import("@/server/test-service");
+    const { nextItem } = await import("@/lib/server/test-service");
     for (const bad of ["", "abc", null, undefined, 42, {}, "x".repeat(100_000)])
       await expect(nextItem(bad, 1)).rejects.toThrow(SessionError);
   });
 
   it("no acepta un token sellado con otra clave", async () => {
-    const { startTest, nextItem } = await import("@/server/test-service");
+    const { startTest, nextItem } = await import("@/lib/server/test-service");
     const { token } = startTest(0);
     process.env.SESSION_SECRET = "otra-clave";
     try {
@@ -48,14 +47,14 @@ describe("tokens de sesión", () => {
   });
 
   it("no acepta el token de resultado como token de sesión", async () => {
-    const { seal } = await import("@/server/seal");
-    const { nextItem } = await import("@/server/test-service");
+    const { seal } = await import("@/lib/server/seal");
+    const { nextItem } = await import("@/lib/server/test-service");
     const forged = seal("result/v1", createSession("s", "x", 0));
     await expect(nextItem(forged, 1)).rejects.toThrow(SessionError);
   });
 
   it("no deja responder dos veces la misma pregunta reutilizando un token antiguo", async () => {
-    const { startTest, nextItem, submitAnswer } = await import("@/server/test-service");
+    const { startTest, nextItem, submitAnswer } = await import("@/lib/server/test-service");
     const t0 = startTest(0).token;
     const { token, item } = await nextItem(t0, 1);
     await submitAnswer(token, { step: item.step, choice: 0, rtMs: 3000 }, 3000);
@@ -63,14 +62,14 @@ describe("tokens de sesión", () => {
   });
 
   it("no deja pedir otra pregunta distinta para el mismo paso con el mismo token", async () => {
-    const { startTest, nextItem } = await import("@/server/test-service");
+    const { startTest, nextItem } = await import("@/lib/server/test-service");
     const t0 = startTest(0).token;
     await nextItem(t0, 1);
     await expect(nextItem(t0, 2)).rejects.toThrow(SessionError);
   });
 
   it("no permite usar el resultado final como oráculo probando opciones en la última pregunta", async () => {
-    const { startTest, nextItem, submitAnswer } = await import("@/server/test-service");
+    const { startTest, nextItem, submitAnswer } = await import("@/lib/server/test-service");
     let token = startTest(0).token;
     let now = 1;
     let last: { token: string; step: number } | null = null;
@@ -305,7 +304,7 @@ describe("compromiso criptográfico", () => {
 
 describe("registro anti-repetición", () => {
   it("memoria: una clave solo se reclama una vez hasta que caduca", async () => {
-    const { MemoryLedger } = await import("@/server/step-ledger");
+    const { MemoryLedger } = await import("@/lib/server/step-ledger");
     const l = new MemoryLedger();
     expect(await l.claim("k", 1000, 0)).toBe(true);
     expect(await l.claim("k", 1000, 500)).toBe(false);
@@ -313,7 +312,7 @@ describe("registro anti-repetición", () => {
   });
 
   it("Upstash: envía SET NX PX y respeta la respuesta de Redis", async () => {
-    const { UpstashLedger } = await import("@/server/step-ledger");
+    const { UpstashLedger } = await import("@/lib/server/step-ledger");
     const calls: unknown[] = [];
     let first = true;
     const fakeFetch = (async (_url: string, init: RequestInit) => {
@@ -329,7 +328,7 @@ describe("registro anti-repetición", () => {
   });
 
   it("Upstash: si Redis falla, no deja pasar (falla cerrado)", async () => {
-    const { UpstashLedger } = await import("@/server/step-ledger");
+    const { UpstashLedger } = await import("@/lib/server/step-ledger");
     const l = new UpstashLedger("https://redis.example", "tok", (async () => new Response("", { status: 500 })) as unknown as typeof fetch);
     await expect(l.claim("x", 1)).rejects.toThrow();
   });

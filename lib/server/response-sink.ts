@@ -1,6 +1,6 @@
 import "server-only";
-import type { ResponseRecord } from "@/lib/test/engine";
-import type { TestResult } from "@/lib/test/result";
+import type { ResponseRecord } from "@/lib/assessment/engine";
+import type { TestResult } from "@/lib/assessment/result";
 
 /**
  * Destino de las respuestas anónimas para calibrar los ítems propios (fase 1).

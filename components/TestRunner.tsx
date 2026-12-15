@@ -2,9 +2,9 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { DISCLAIMER } from "@/lib/copy";
-import type { ServedItem } from "@/lib/test/engine";
-import { PLAN, STEPS } from "@/lib/test/plan";
-import type { AnswerResponse, FinishedTest } from "@/server/test-service";
+import type { ServedItem } from "@/lib/assessment/engine";
+import { PLAN, STEPS } from "@/lib/assessment/plan";
+import type { AnswerResponse, FinishedTest } from "@/lib/server/test-service";
 import ItemCard from "./ItemCard";
 import ResultView from "./ResultView";
 

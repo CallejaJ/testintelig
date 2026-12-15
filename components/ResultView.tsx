@@ -2,7 +2,7 @@
 
 import { DISCLAIMER } from "@/lib/copy";
 import { IQ_MAX, IQ_MIN } from "@/lib/irt/score";
-import type { FinishedTest } from "@/server/test-service";
+import type { FinishedTest } from "@/lib/server/test-service";
 
 const pos = (x: number) => `${((x - IQ_MIN) / (IQ_MAX - IQ_MIN)) * 100}%`;
 

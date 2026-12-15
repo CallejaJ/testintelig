@@ -1,8 +1,7 @@
-import { describe, expect, it } from "vitest";
-import { answer, createSession, isFinished, serve } from "@/lib/test/engine";
-import { computeResult } from "@/lib/test/result";
-import { SCORED_ITEMS, STEPS } from "@/lib/test/plan";
-import { marsPractice, marsTemplateOf, selectMarsItem, MARS_ITEMS } from "@/server/mars";
+import { answer, createSession, isFinished, serve } from "@/lib/assessment/engine";
+import { computeResult } from "@/lib/assessment/result";
+import { SCORED_ITEMS, STEPS } from "@/lib/assessment/plan";
+import { marsPractice, marsTemplateOf, selectMarsItem, MARS_ITEMS } from "@/lib/server/mars";
 import { claimOf, commitmentOf } from "@/lib/attestation/commitment";
 
 const mars = { select: selectMarsItem, practice: marsPractice, templateOf: marsTemplateOf };
