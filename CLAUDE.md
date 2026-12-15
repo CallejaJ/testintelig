@@ -16,7 +16,7 @@ Project memory for Claude, filled in from the master standard in `CallejaJ/proje
 
 ## Working Rules
 
-- **Language**: talk to Jorge in Spanish. Code, comments, commit messages, README and docs are written in **English**. UI strings exist in both languages.
+- **Language**: talk to Jorge in Spanish. Code, comments, commit messages, README and docs are written in **English**. UI strings are Spanish only (decision 0003).
 - **Commits**: imperative sentence in English, capitalized, no prefix, no trailing period (`Add favicon.ico, PNG app icons and web manifest`). One logical change per commit.
 - **Branches**: work on a feature branch and open a pull request; never push straight to `main` unless Jorge asks.
 - **Before pushing**: run `npm test` and `npm run build` (the build also type-checks). Both must pass.

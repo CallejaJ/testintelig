@@ -53,7 +53,7 @@ function createLedger(): StepLedger {
   const token = process.env.KV_REST_API_TOKEN ?? process.env.UPSTASH_REDIS_REST_TOKEN;
   if (url && token) return new UpstashLedger(url, token);
   if (process.env.NODE_ENV === "production")
-    console.warn("[testintelig] Sin Redis: el registro anti-repetición solo vale dentro de cada instancia.");
+    console.warn("[testintelig] No Redis configured: the anti-replay ledger only holds within each instance.");
   return new MemoryLedger();
 }
 
