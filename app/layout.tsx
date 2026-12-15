@@ -1,46 +1,34 @@
-import type { Metadata } from "next";
-import Link from "next/link";
-import { Geist, Geist_Mono } from "next/font/google";
+import type { Metadata, Viewport } from "next";
 import "./globals.css";
-
-const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
-const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
+import SiteHeader from "@/components/SiteHeader";
+import SiteFooter from "@/components/SiteFooter";
+import MotionProvider from "@/components/MotionProvider";
+import { SITE_NAME } from "@/lib/site";
+import { t } from "@/lib/strings";
 
 export const metadata: Metadata = {
-  title: "Testintelig · Test de razonamiento gratuito",
-  description:
-    "Test de razonamiento gratuito y sin ánimo de lucro: 40 preguntas, unos 25 minutos, puntuado con Teoría de Respuesta al Ítem y con su margen de error.",
+  title: { default: `${SITE_NAME}: test de razonamiento gratuito`, template: `%s | ${SITE_NAME}` },
+  description: t.legend,
 };
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  themeColor: "#0f172a",
+};
+
+const themeScript = `(function(){try{var t=localStorage.getItem('theme');if(t!=='light'&&t!=='dark'){t=window.matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';}document.documentElement.dataset.theme=t;}catch(e){document.documentElement.dataset.theme='dark';}})();`;
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="es" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
-      <body className="min-h-full flex flex-col font-sans">
-        <header className="border-b border-zinc-200 bg-white">
-          <nav className="mx-auto flex max-w-4xl items-center justify-between px-4 py-3">
-            <Link href="/" className="font-semibold tracking-tight">
-              Testintelig
-            </Link>
-            <div className="flex gap-4 text-sm text-zinc-600">
-              <Link href="/metodo" className="hover:text-zinc-900">
-                Método y licencias
-              </Link>
-              <Link href="/test" className="font-medium text-accent hover:underline">
-                Hacer el test
-              </Link>
-            </div>
-          </nav>
-        </header>
-        <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-8">{children}</main>
-        <footer className="border-t border-zinc-200 bg-white text-xs text-zinc-500">
-          <div className="mx-auto max-w-4xl px-4 py-4">
-            Proyecto gratuito y sin ánimo de lucro. No es una prueba clínica. Matrices: MaRs-IB (CC BY-NC),{" "}
-            <Link href="/metodo#licencias" className="underline">
-              ver atribución
-            </Link>
-            .
-          </div>
-        </footer>
+    <html lang="es" suppressHydrationWarning>
+      <body>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        <MotionProvider>
+          <SiteHeader />
+          <main className="wrap">{children}</main>
+          <SiteFooter />
+        </MotionProvider>
       </body>
     </html>
   );
