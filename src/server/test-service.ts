@@ -6,6 +6,8 @@ import { claimOf, commitmentOf, randomSalt, type ResultClaim } from "@/lib/attes
 import { marsPractice, marsTemplateOf, selectMarsItem } from "./mars";
 import { seal, unseal } from "./seal";
 import { responseSink } from "./response-sink";
+import { stepLedger } from "./step-ledger";
+import { SESSION_TTL_MS } from "@/lib/test/plan";
 
 const mars = { select: selectMarsItem, practice: marsPractice, templateOf: marsTemplateOf };
 const SESSION = "session/v1";
@@ -38,8 +40,15 @@ export function startTest(now = Date.now()): { token: string } {
   return { token: seal(SESSION, createSession(randomUUID(), randomBytes(16).toString("hex"), now)) };
 }
 
-export function nextItem(token: unknown, now = Date.now()): { token: string; item: ServedItem } {
+/** Marca (sesión, paso, acción) como usada; un token antiguo no puede reutilizarse. */
+async function claimOnce(state: SessionState, action: "serve" | "answer", step: number) {
+  if (!(await stepLedger.claim(`${state.sessionId}:${action}:${step}`, SESSION_TTL_MS)))
+    throw new SessionError("esta pregunta ya se usó; no se puede repetir");
+}
+
+export async function nextItem(token: unknown, now = Date.now()): Promise<{ token: string; item: ServedItem }> {
   const { state, item } = serve(open(token), now, mars);
+  await claimOnce(state, "serve", item.step);
   return { token: seal(SESSION, state), item };
 }
 
@@ -49,6 +58,7 @@ export async function submitAnswer(
   now = Date.now(),
 ): Promise<AnswerResponse> {
   const { state, feedback } = answer(open(token), input, now);
+  await claimOnce(state, "answer", input.step);
   if (!isFinished(state)) return { done: false, token: seal(SESSION, state), feedback };
 
   const result = computeResult(state, now);

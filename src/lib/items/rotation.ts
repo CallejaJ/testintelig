@@ -252,7 +252,16 @@ export function rotationPriorDifficulty(level: number) {
   return Math.round((-2.0 + 0.75 * level) * 100) / 100;
 }
 
-export function generateRotation({ seed, level }: { seed: string; level: number }): GeneratedItem {
+export function generateRotation(opts: { seed: string; level: number }): GeneratedItem {
+  return generateRotationWithShapes(opts).item;
+}
+
+/** Igual que generateRotation, pero devuelve también las figuras 3D (para auditoría y pruebas). */
+export function generateRotationWithShapes({ seed, level }: { seed: string; level: number }): {
+  item: GeneratedItem;
+  reference: Vec3[];
+  options: Vec3[][];
+} {
   const rng = createRng(`rotation:${seed}`);
   const spec = ROTATION_LEVELS[level] ?? ROTATION_LEVELS[3];
   // Si una figura no admite orientaciones bien visibles, se prueba con otra (determinista)
@@ -263,7 +272,7 @@ export function generateRotation({ seed, level }: { seed: string; level: number 
   throw new Error("no se pudo generar el ítem de rotación");
 }
 
-function tryGenerate(rng: Rng, spec: LevelSpec, level: number, seed: string): GeneratedItem | null {
+function tryGenerate(rng: Rng, spec: LevelSpec, level: number, seed: string): { item: GeneratedItem; reference: Vec3[]; options: Vec3[][] } | null {
   const base = chiralShape(rng, spec.cubes);
   const mirrored = mirror(base);
   const forbidden = new Set([canonical(base), canonical(mirrored)]);
@@ -307,15 +316,15 @@ function tryGenerate(rng: Rng, spec: LevelSpec, level: number, seed: string): Ge
   const order = shuffle(rng, [0, 1, 2, 3, 4, 5]);
   const all = [correct, ...distractors];
   const options = order.map((i) => all[i]);
-  return {
+  const reference = transform(base, refRot);
+  const [refDrawing, ...optionDrawings] = sameScale([draw(reference), ...options.map(draw)]);
+  const item: GeneratedItem = {
     id: `rotation:${seed}`,
     block: "rotation",
-    view: (() => {
-      const [reference, ...opts] = sameScale([draw(transform(base, refRot)), ...options.map(draw)]);
-      return { kind: "rotation" as const, reference, options: opts };
-    })(),
+    view: { kind: "rotation", reference: refDrawing, options: optionDrawings },
     key: order.indexOf(0),
     params: { a: UNCALIBRATED_A, b: rotationPriorDifficulty(level), c: 1 / N_OPTIONS },
     features: { level, cubes: spec.cubes, angle, mirrors: spec.mirrors },
   };
+  return { item, reference, options };
 }
