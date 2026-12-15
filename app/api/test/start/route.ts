@@ -1,4 +1,4 @@
-import { startTest } from "@/server/test-service";
+import { startTest } from "@/lib/server/test-service";
 
 export async function POST(request: Request) {
   const body = await request.json().catch(() => null);

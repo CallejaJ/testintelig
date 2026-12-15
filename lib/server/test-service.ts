@@ -1,13 +1,13 @@
 import "server-only";
 import { randomBytes, randomUUID } from "node:crypto";
-import { answer, createSession, isFinished, serve, SessionError, type ServedItem, type SessionState } from "@/lib/test/engine";
-import { computeResult, type TestResult } from "@/lib/test/result";
+import { answer, createSession, isFinished, serve, SessionError, type ServedItem, type SessionState } from "@/lib/assessment/engine";
+import { computeResult, type TestResult } from "@/lib/assessment/result";
 import { claimOf, commitmentOf, randomSalt, type ResultClaim } from "@/lib/attestation/commitment";
 import { marsPractice, marsTemplateOf, selectMarsItem } from "./mars";
 import { seal, unseal } from "./seal";
 import { responseSink } from "./response-sink";
 import { stepLedger } from "./step-ledger";
-import { SESSION_TTL_MS } from "@/lib/test/plan";
+import { SESSION_TTL_MS } from "@/lib/assessment/plan";
 
 const mars = { select: selectMarsItem, practice: marsPractice, templateOf: marsTemplateOf };
 const SESSION = "session/v1";

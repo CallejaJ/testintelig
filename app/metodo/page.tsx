@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { DISCLAIMER, MARS_ATTRIBUTION } from "@/lib/copy";
-import { CALIBRATION_PHASE, PLAN, TEST_VERSION } from "@/lib/test/plan";
+import { CALIBRATION_PHASE, PLAN, TEST_VERSION } from "@/lib/assessment/plan";
 
 export const metadata: Metadata = { title: "Método y licencias · Testintelig" };
 

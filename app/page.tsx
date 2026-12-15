@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { DISCLAIMER } from "@/lib/copy";
-import { PLAN, SCORED_ITEMS } from "@/lib/test/plan";
+import { PLAN, SCORED_ITEMS } from "@/lib/assessment/plan";
 
 export default function Home() {
   return (
