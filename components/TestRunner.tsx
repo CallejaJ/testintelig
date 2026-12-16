@@ -6,6 +6,8 @@ import type { ServedItem } from "@/lib/assessment/engine";
 import { PLAN, STEPS } from "@/lib/assessment/plan";
 import type { AnswerResponse, FinishedTest } from "@/lib/server/test-service";
 import ItemCard from "./ItemCard";
+import { SoundOffIcon, SoundOnIcon } from "./icons";
+import { countdownBeep, setSoundEnabled, soundEnabled, unlockAudio } from "@/lib/sound";
 import ResultView from "./ResultView";
 
 type Phase =
@@ -68,6 +70,7 @@ export default function TestRunner() {
   }, [loadNext]);
 
   const start = async () => {
+    unlockAudio();
     setPhase({ kind: "loading" });
     try {
       token.current = (await post<{ token: string }>("/api/test/start", { consent: true })).token;
@@ -237,8 +240,11 @@ function Progress({ item, timer }: { item: ServedItem; timer: React.ReactNode })
       </ol>
       <div className="hud-main">
         <div className="hud-title">
-          <span className="hud-label">{item.practice ? t.hud.practiceLabel : t.hud.questionLabel}</span>
-          {item.practice ? <span className="pill">{t.practice}</span> : null}
+          {item.practice ? (
+            <span className="pill">{t.practice}</span>
+          ) : (
+            <span className="hud-label">{t.hud.questionLabel}</span>
+          )}
         </div>
         <div className="hud-count" aria-label={t.hud.question(item.index + 1, item.count)}>
           <strong>{item.index + 1}</strong>
@@ -250,7 +256,10 @@ function Progress({ item, timer }: { item: ServedItem; timer: React.ReactNode })
           ))}
         </div>
       </div>
-      <div className="hud-timer">{timer}</div>
+      <div className="hud-side">
+        <SoundToggle />
+        <div className="hud-timer">{timer}</div>
+      </div>
     </div>
   );
 }
@@ -276,6 +285,13 @@ function Timer({ seconds, onExpire }: { seconds: number; onExpire: () => void })
     return () => clearInterval(id);
   }, [seconds]);
   const left = Math.ceil(ms / 1000);
+  const lastBeep = useRef(seconds);
+  useEffect(() => {
+    if (left <= 5 && left < lastBeep.current) {
+      lastBeep.current = left;
+      countdownBeep(left);
+    }
+  }, [left]);
   const fraction = ms / (seconds * 1000);
   const level = left <= 5 ? " low" : fraction <= 1 / 3 ? " mid" : "";
   return (
@@ -293,6 +309,29 @@ function Timer({ seconds, onExpire }: { seconds: number; onExpire: () => void })
       </svg>
       <span className="timer-ring-value">{left}</span>
     </div>
+  );
+}
+
+/** Mutes or unmutes the countdown beeps; the choice is remembered in this browser. */
+function SoundToggle() {
+  const [on, setOn] = useState(soundEnabled);
+  const toggle = () => {
+    const next = !on;
+    setOn(next);
+    setSoundEnabled(next);
+    if (next) unlockAudio();
+  };
+  return (
+    <button
+      type="button"
+      className="hud-sound"
+      onClick={toggle}
+      aria-pressed={on}
+      aria-label={on ? t.hud.soundOff : t.hud.soundOn}
+      title={on ? t.hud.soundOff : t.hud.soundOn}
+    >
+      {on ? <SoundOnIcon /> : <SoundOffIcon />}
+    </button>
   );
 }
 
