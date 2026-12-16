@@ -1430,8 +1430,18 @@ a.primary-link:hover {
   grid-template-columns: repeat(6, minmax(0, 1fr));
 }
 
+/* Verbal answers: two per row in a narrow block; an odd last answer sits centered. */
 .options.rows {
-  grid-template-columns: 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: 100%;
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+.options.rows > button.option:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+  justify-self: center;
+  width: calc(50% - 6px);
 }
 
 button.option {
@@ -1899,6 +1909,12 @@ button.option.revealed.is-wrong {
   }
   .options.cols-4 {
     gap: 8px;
+  }
+  .options.rows {
+    grid-template-columns: 1fr;
+  }
+  .options.rows > button.option:last-child:nth-child(odd) {
+    width: 100%;
   }
   .block-cards {
     grid-template-columns: 1fr;
