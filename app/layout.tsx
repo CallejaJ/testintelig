@@ -32,7 +32,7 @@ export const metadata: Metadata = {
     title: SEO_TITLE,
     description: SEO_DESCRIPTION,
     locale: "es_ES",
-    images: [{ url: "/og.png", width: 1200, height: 630, alt: `${SITE_NAME}: CI estimado con su margen de error` }],
+    images: [{ url: "/og.png", width: 1200, height: 630, alt: `Logo de ${SITE_NAME}` }],
   },
   twitter: {
     card: "summary_large_image",

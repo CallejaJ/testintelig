@@ -1,6 +1,6 @@
 // Generates the PNG icon set from public/favicon.svg using the preinstalled Playwright Chromium.
 // Usage: node tools/scripts/icons.mjs [path/to/favicon.svg] [output/dir]
-// favicon.ico: convert icon-48 with any ICO tool (e.g. `npx png-to-ico public/icon-48.png > public/favicon.ico`).
+// favicon.ico: pack 16, 32 and 48 px renders of the same SVG into one ICO (PNG entries).
 import { readFile } from "node:fs/promises";
 import { chromium } from "playwright";
 
