@@ -50,6 +50,18 @@ export default function TestRunner() {
   const token = useRef<string>("");
   const busy = useRef(false);
 
+  // Each new screen (block intro, item, feedback, result) starts at the top: on phones the
+  // previous screen may have been scrolled, which left the new one hidden under the sticky header.
+  const screen =
+    phase.kind === "item" || phase.kind === "feedback"
+      ? `${phase.kind}:${phase.item.step}`
+      : phase.kind === "interstitial"
+        ? `interstitial:${phase.step}`
+        : phase.kind;
+  useEffect(() => {
+    if (screen !== "loading") window.scrollTo({ top: 0, behavior: "instant" });
+  }, [screen]);
+
   const fail = (e: unknown) => setPhase({ kind: "error", message: e instanceof Error ? e.message : String(e) });
 
   const loadNext = useCallback(async () => {
