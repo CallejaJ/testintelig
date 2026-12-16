@@ -1629,8 +1629,15 @@ button.option.revealed.is-wrong {
   border-color: var(--danger);
 }
 
+.feedback-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px 20px;
+}
+
 .feedback {
-  align-self: center;
   max-width: 100%;
   padding: 8px 18px;
   border-radius: 999px;

@@ -207,16 +207,17 @@ export default function TestRunner() {
         </>
       ) : (
         <>
-          <div className={`feedback ${phase.correct ? "ok" : "ko"}`}>
-            {phase.correct ? "¡Correcto!" : phase.choice === null ? "Se acabó el tiempo." : "No es correcta."} La respuesta
-            buena está marcada en verde.
-          </div>
-          <ItemCard view={item.view} disabled onChoose={() => {}} reveal={{ choice: phase.choice, key: phase.key }} />
-          <div className="center">
-            <button type="button" onClick={() => goTo(item.step + 1)} className="primary cta">
+          {/* Feedback and Continuar sit above the item, so the button is always in view. */}
+          <div className="feedback-bar">
+            <div className={`feedback ${phase.correct ? "ok" : "ko"}`}>
+              {phase.correct ? "¡Correcto!" : phase.choice === null ? "Se acabó el tiempo." : "No es correcta."} La
+              respuesta buena está marcada en verde.
+            </div>
+            <button type="button" autoFocus onClick={() => goTo(item.step + 1)} className="primary cta">
               <span className="btn-content">{t.continue}</span>
             </button>
           </div>
+          <ItemCard view={item.view} disabled onChoose={() => {}} reveal={{ choice: phase.choice, key: phase.key }} />
         </>
       )}
     </div>
