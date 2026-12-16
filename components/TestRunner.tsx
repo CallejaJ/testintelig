@@ -189,10 +189,16 @@ export default function TestRunner() {
   const item = phase.item;
   return (
     <div className="narrow stack runner">
-      <Progress item={item} />
+      <Progress
+        item={item}
+        timer={
+          phase.kind === "item" ? (
+            <Timer key={item.step} seconds={item.limitSec} onExpire={() => respond(item, phase.shownAt, null)} />
+          ) : null
+        }
+      />
       {phase.kind === "item" ? (
         <>
-          <Timer key={item.step} seconds={item.limitSec} onExpire={() => respond(item, phase.shownAt, null)} />
           <ItemCard view={item.view} disabled={false} onChoose={(i) => respond(item, phase.shownAt, i)} />
           <Keyboard count={item.view.options.length} onChoose={(i) => respond(item, phase.shownAt, i)} />
         </>
@@ -214,27 +220,45 @@ export default function TestRunner() {
   );
 }
 
-function Progress({ item }: { item: ServedItem }) {
+/** Test header: the four blocks as steps, one segment per question in the block, and the countdown. */
+function Progress({ item, timer }: { item: ServedItem; timer: React.ReactNode }) {
   return (
-    <div className="stack" style={{ gap: 8 }}>
-      <div className="progress-head">
-        <span>
-          {item.blockTitle}
+    <div className="hud">
+      <ol className="hud-steps" aria-label={t.hud.blocks}>
+        {PLAN.map((b, i) => {
+          const state = i < item.blockIndex ? "done" : i === item.blockIndex ? "current" : "todo";
+          return (
+            <li key={b.id} className={`hud-step ${state}`} aria-current={state === "current" ? "step" : undefined}>
+              <span className="hud-step-num">{state === "done" ? "✓" : i + 1}</span>
+              <span className="hud-step-name">{t.hud.short[b.id]}</span>
+            </li>
+          );
+        })}
+      </ol>
+      <div className="hud-main">
+        <div className="hud-title">
+          <span className="hud-label">{item.practice ? t.hud.practiceLabel : t.hud.questionLabel}</span>
           {item.practice ? <span className="pill">{t.practice}</span> : null}
-        </span>
-        <span className="muted">
-          {item.index + 1} / {item.count}
-        </span>
+        </div>
+        <div className="hud-count" aria-label={t.hud.question(item.index + 1, item.count)}>
+          <strong>{item.index + 1}</strong>
+          <span>/ {item.count}</span>
+        </div>
+        <div className="hud-segments" aria-hidden="true">
+          {Array.from({ length: item.count }, (_, i) => (
+            <span key={i} className={i < item.index ? "done" : i === item.index ? "current" : undefined} />
+          ))}
+        </div>
       </div>
-      <div className="bar">
-        <span style={{ width: `${(item.step / item.total) * 100}%` }} />
-      </div>
+      <div className="hud-timer">{timer}</div>
     </div>
   );
 }
 
+const RING = 2 * Math.PI * 26;
+
 function Timer({ seconds, onExpire }: { seconds: number; onExpire: () => void }) {
-  const [left, setLeft] = useState(seconds);
+  const [ms, setMs] = useState(seconds * 1000);
   const expire = useRef(onExpire);
   useEffect(() => {
     expire.current = onExpire;
@@ -242,21 +266,32 @@ function Timer({ seconds, onExpire }: { seconds: number; onExpire: () => void })
   useEffect(() => {
     const end = performance.now() + seconds * 1000;
     const id = setInterval(() => {
-      const ms = end - performance.now();
-      setLeft(Math.max(0, Math.ceil(ms / 1000)));
-      if (ms <= 0) {
+      const rest = end - performance.now();
+      setMs(Math.max(0, rest));
+      if (rest <= 0) {
         clearInterval(id);
         expire.current();
       }
-    }, 200);
+    }, 100);
     return () => clearInterval(id);
   }, [seconds]);
+  const left = Math.ceil(ms / 1000);
+  const fraction = ms / (seconds * 1000);
+  const level = left <= 5 ? " low" : fraction <= 1 / 3 ? " mid" : "";
   return (
-    <div className={`timer${left <= 5 ? " low" : ""}`}>
-      <div className="bar">
-        <span style={{ width: `${(left / seconds) * 100}%` }} />
-      </div>
-      <span className="timer-value">{left}s</span>
+    <div className={`timer-ring${level}`} role="timer" aria-label={t.hud.secondsLeft(left)}>
+      <svg viewBox="0 0 64 64" aria-hidden="true">
+        <circle className="track" cx="32" cy="32" r="26" />
+        <circle
+          className="arc"
+          cx="32"
+          cy="32"
+          r="26"
+          strokeDasharray={RING}
+          strokeDashoffset={RING * (1 - fraction)}
+        />
+      </svg>
+      <span className="timer-ring-value">{left}</span>
     </div>
   );
 }
