@@ -33,7 +33,7 @@ export default function ItemCard({ view, disabled, onChoose, reveal }: Props) {
   switch (view.kind) {
     case "matrix":
       return (
-        <div className="stack">
+        <div className="item-layout">
           <div className="stimulus">
             <img src={view.matrix} alt="Matriz con una casilla vacía" />
           </div>
@@ -58,7 +58,7 @@ export default function ItemCard({ view, disabled, onChoose, reveal }: Props) {
       );
     case "rotation":
       return (
-        <div className="stack">
+        <div className="item-layout">
           <div className="figure-ref">
             <Figure drawing={view.reference} label="Figura de referencia" />
           </div>
