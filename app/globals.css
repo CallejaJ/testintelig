@@ -221,6 +221,20 @@ html[data-theme="light"] .beta-badge {
   padding: 16px 40px 0;
 }
 
+/* The trail stays in the HTML for search and AI crawlers but is hidden on screen:
+   the header already names the site, so showing it again is redundant. */
+.breadcrumbs {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 .breadcrumbs ol {
   display: flex;
   flex-wrap: wrap;
