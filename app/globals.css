@@ -1497,7 +1497,49 @@ body:has(.runner) .header-legend {
 
 .runner {
   max-width: 1100px;
-  gap: 16px;
+  gap: 28px;
+}
+
+/* The item sits on its own panel, under a one-line question, so the HUD,
+   the question, the stimulus and the options read as separate layers. */
+.item-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  padding: 28px 32px 32px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--panel);
+  animation: stage-in 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes stage-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+
+.item-ask {
+  margin: 0;
+  text-align: center;
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.item-stage > .stack {
+  gap: 32px;
+}
+
+.item-stage button.option:not(.image),
+.item-stage .figure-ref {
+  background: var(--panel-2);
+}
+
+.item-stage .options.cols-6 {
+  width: 100%;
+  max-width: 760px;
+  margin: 0 auto;
+  gap: 14px;
 }
 
 .item-layout {
@@ -1507,8 +1549,23 @@ body:has(.runner) .header-legend {
 }
 
 .item-layout .stimulus {
-  width: min(100%, 380px, calc(100dvh - 430px));
+  width: min(100%, 380px, calc(100dvh - 540px));
   min-width: 220px;
+}
+
+/* Below 901px the rotation item stacks: the reference shrinks and the six figures
+   stay in three columns, both capped by the viewport height so nothing needs a scroll. */
+@media (max-width: 900px) {
+  .item-layout .figure-ref {
+    width: clamp(110px, calc(100dvh - 600px), 200px);
+  }
+  .item-layout .options.cols-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    width: 100%;
+    max-width: max(300px, calc((100dvh - 540px) * 1.5));
+    margin: 0 auto;
+  }
 }
 
 @media (min-width: 901px) {
@@ -1519,21 +1576,21 @@ body:has(.runner) .header-legend {
     gap: 32px;
   }
   .item-layout .stimulus {
-    width: min(100%, 500px, calc(100dvh - 300px));
+    width: min(100%, 500px, calc(100dvh - 400px));
     max-width: none;
     margin: 0 0 0 auto;
   }
   .item-layout .figure-ref {
-    width: min(100%, 300px, calc(100dvh - 320px));
+    width: min(100%, 300px, calc(100dvh - 420px));
     margin: 0 0 0 auto;
   }
   .item-layout .options.cols-4 {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    max-width: min(100%, 420px, calc(100dvh - 330px));
+    max-width: min(100%, 420px, calc(100dvh - 430px));
   }
   .item-layout .options.cols-3 {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    max-width: min(100%, calc((100dvh - 300px) * 0.66));
+    max-width: min(100%, calc((100dvh - 400px) * 0.66));
   }
 }
 
@@ -1587,16 +1644,16 @@ button.option.revealed.is-wrong {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 8px;
+  gap: 12px;
 }
 
 .term {
-  min-width: 52px;
-  padding: 10px 14px;
+  min-width: 68px;
+  padding: 14px 18px;
   border-radius: 10px;
-  background: var(--panel);
+  background: var(--panel-2);
   border: 1px solid var(--border);
-  font-size: 26px;
+  font-size: 30px;
   text-align: center;
   font-variant-numeric: tabular-nums;
 }
@@ -1642,8 +1699,9 @@ button.option.revealed.is-wrong {
 }
 
 .stem {
-  margin: 6px 0 0;
-  font-size: 20px;
+  margin: 0;
+  text-align: center;
+  font-size: 22px;
   line-height: 1.5;
 }
 
@@ -1795,6 +1853,13 @@ button.option.revealed.is-wrong {
   }
   .panel {
     padding: 16px;
+  }
+  .item-stage {
+    padding: 18px 14px 20px;
+    gap: 20px;
+  }
+  .runner {
+    gap: 16px;
   }
   .header-title {
     font-size: 16px;

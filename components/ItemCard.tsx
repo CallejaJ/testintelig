@@ -1,6 +1,7 @@
 /* eslint-disable @next/next/no-img-element -- small AVIF files served as-is from /public */
 import type { ItemView } from "@/lib/items/types";
 import Figure from "./Figure";
+import { t } from "@/lib/strings";
 
 const LETTERS = "ABCDEF";
 
@@ -12,7 +13,18 @@ interface Props {
   reveal?: { choice: number | null; key: number };
 }
 
-export default function ItemCard({ view, disabled, onChoose, reveal }: Props) {
+export default function ItemCard(props: Props) {
+  const { view } = props;
+  const ask = view.kind === "verbal" ? view.instruction : t.ask[view.kind];
+  return (
+    <section className="item-stage" aria-label={ask}>
+      <p className="item-ask">{ask}</p>
+      <ItemBody {...props} />
+    </section>
+  );
+}
+
+function ItemBody({ view, disabled, onChoose, reveal }: Props) {
   const option = (i: number, child: React.ReactNode, kind: "image" | "value" | "text" | "figure") => {
     const state = reveal ? ` revealed${i === reveal.key ? " is-key" : i === reveal.choice ? " is-wrong" : ""}` : "";
     return (
@@ -70,10 +82,7 @@ export default function ItemCard({ view, disabled, onChoose, reveal }: Props) {
     case "verbal":
       return (
         <div className="stack">
-          <div className="panel">
-            <p className="panel-sub">{view.instruction}</p>
-            <p className="stem">{view.stem}</p>
-          </div>
+          <p className="stem">{view.stem}</p>
           <div className="options rows">{view.options.map((o, i) => option(i, o, "text"))}</div>
         </div>
       );
