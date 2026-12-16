@@ -188,7 +188,7 @@ export default function TestRunner() {
 
   const item = phase.item;
   return (
-    <div className="narrow stack">
+    <div className="narrow stack runner">
       <Progress item={item} />
       {phase.kind === "item" ? (
         <>

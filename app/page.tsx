@@ -1,37 +1,62 @@
 import Link from "next/link";
-import { t } from "@/lib/strings";
+import BlockCards from "@/components/BlockCards";
+import CountUp from "@/components/CountUp";
+import HeroPuzzle from "@/components/HeroPuzzle";
 import { PLAN, SCORED_ITEMS } from "@/lib/assessment/plan";
+import { t } from "@/lib/strings";
 
 export default function Home() {
   return (
-    <div className="stack">
+    <div className="stack landing">
       <section className="hero">
-        <h1>Un test de razonamiento honesto</h1>
-        <p>
-          {SCORED_ITEMS} preguntas en unos 25 minutos. Te damos un CI estimado con su margen de error, calculado con
-          Teoría de Respuesta al Ítem a partir de un banco de matrices calibrado en investigación. Gratis, sin registro y
-          sin anuncios.
-        </p>
-        <Link href="/test" className="primary-link">
-          {t.start}
-        </Link>
+        <div className="hero-copy">
+          <span className="eyebrow">{t.home.eyebrow}</span>
+          <h1>
+            {t.home.titleLead} <span className="shine">{t.home.titleAccent}</span>
+          </h1>
+          <p>{t.home.lead}</p>
+          <div className="hero-actions">
+            <Link href="/test" className="primary-link">
+              {t.start}
+            </Link>
+            <Link href="/metodo" className="ghost-link">
+              {t.home.howLink}
+            </Link>
+          </div>
+          <dl className="hero-stats">
+            <div>
+              <dt>{t.home.statQuestions}</dt>
+              <dd>
+                <CountUp to={SCORED_ITEMS} />
+              </dd>
+            </div>
+            <div>
+              <dt>{t.home.statMinutes}</dt>
+              <dd>
+                <CountUp to={25} />
+              </dd>
+            </div>
+            <div>
+              <dt>{t.home.statBlocks}</dt>
+              <dd>
+                <CountUp to={PLAN.length} />
+              </dd>
+            </div>
+          </dl>
+        </div>
+        <div className="hero-art">
+          <HeroPuzzle />
+        </div>
       </section>
 
-      <section className="cards">
-        {PLAN.map((b) => (
-          <div key={b.id} className="panel">
-            <h2>{b.title}</h2>
-            <p className="panel-sub">{b.description}</p>
-            <p className="card-meta">
-              {b.levels.length} preguntas · {b.limitSec} s cada una{b.adaptive ? " · adaptativo" : ""}
-            </p>
-          </div>
-        ))}
+      <section className="blocks" aria-labelledby="blocks-title">
+        <h2 id="blocks-title">{t.home.blocksTitle}</h2>
+        <BlockCards />
       </section>
 
       <div className="alert warn" role="note">
         <span>
-          <strong>Antes de empezar.</strong> {t.disclaimer}
+          <strong>{t.home.beforeYouStart}</strong> {t.disclaimer}
         </span>
       </div>
     </div>
