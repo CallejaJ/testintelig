@@ -5,6 +5,8 @@
 }
 
 :root {
+  /* Side margin shared by header, intro, main and footer; grows on wide screens. */
+  --gutter: clamp(40px, 8vw, 160px);
   --bg: #0f172a;
   --panel: #1e293b;
   --panel-2: #273449;
@@ -108,7 +110,7 @@ main {
   -webkit-backdrop-filter: blur(16px) saturate(160%);
   backdrop-filter: blur(16px) saturate(160%);
   box-shadow: inset 0 1px 0 var(--glass-highlight), var(--glass-shadow);
-  padding: 10px 40px;
+  padding: 10px var(--gutter);
 }
 
 .header-inner {
@@ -216,9 +218,9 @@ html[data-theme="light"] .beta-badge {
 
 .page-intro {
   width: 100%;
-  max-width: 1600px;
+  max-width: calc(1600px + 2 * var(--gutter));
   margin: 0 auto;
-  padding: 16px 40px 0;
+  padding: 16px var(--gutter) 0;
 }
 
 /* The trail stays in the HTML for search and AI crawlers but is hidden on screen:
@@ -278,9 +280,9 @@ html[data-theme="light"] .beta-badge {
 /* Layout */
 .wrap {
   width: 100%;
-  max-width: 1600px;
+  max-width: calc(1600px + 2 * var(--gutter));
   margin: 0 auto;
-  padding: 24px 40px 64px;
+  padding: 24px var(--gutter) 64px;
 }
 
 .grid {
@@ -846,6 +848,16 @@ a.ghost-link:hover {
 .spark.tone-a { background: var(--accent-strong); }
 .spark.tone-b { background: var(--warn-border); }
 .spark.tone-c { background: var(--danger); }
+
+/* The landing disclaimer reads as a note, not a full-width banner */
+.landing > .alert {
+  width: 100%;
+  max-width: 760px;
+  margin: 8px auto 0;
+  padding: 14px 18px;
+  text-align: center;
+  justify-content: center;
+}
 
 /* Block cards */
 .blocks h2 {
@@ -1507,7 +1519,7 @@ button.option.revealed.is-wrong {
 .site-footer {
   border-top: 1px solid var(--border);
   background: var(--panel);
-  padding: 18px 40px;
+  padding: 18px var(--gutter);
   text-align: center;
   color: var(--muted);
   font-size: 13px;
