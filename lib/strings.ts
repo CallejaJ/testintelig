@@ -31,6 +31,12 @@ export const t = {
   },
   loading: "Cargando…",
   practice: "Práctica",
+  /** One-line question shown above each item, by item kind (verbal items carry their own). */
+  ask: {
+    matrix: "¿Qué pieza completa la matriz?",
+    series: "¿Qué número continúa la serie?",
+    rotation: "¿Cuál es la misma figura, solo que girada?",
+  },
   hud: {
     blocks: "Bloques del test",
     questionLabel: "Pregunta",
