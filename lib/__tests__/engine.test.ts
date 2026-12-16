@@ -1,10 +1,10 @@
 import { answer, createSession, isFinished, serve } from "@/lib/assessment/engine";
 import { computeResult } from "@/lib/assessment/result";
 import { SCORED_ITEMS, STEPS } from "@/lib/assessment/plan";
-import { marsPractice, marsTemplateOf, selectMarsItem, MARS_ITEMS } from "@/lib/server/mars";
+import { MARS_PRACTICE_COUNT, marsPractice, marsTemplateOf, selectMarsItem, MARS_ITEMS } from "@/lib/server/mars";
 import { claimOf, commitmentOf } from "@/lib/attestation/commitment";
 
-const mars = { select: selectMarsItem, practice: marsPractice, templateOf: marsTemplateOf };
+const mars = { select: selectMarsItem, practice: marsPractice, practiceCount: MARS_PRACTICE_COUNT, templateOf: marsTemplateOf };
 
 function run(strategy: (key: number, practice: boolean, step: number) => number | null, rt = 5000) {
   let now = 1_000_000;
@@ -76,5 +76,34 @@ describe("test engine", () => {
     const claim = claimOf(computeResult(s, now));
     expect(await commitmentOf(claim, "ab")).toBe(await commitmentOf({ ...claim }, "ab"));
     expect(await commitmentOf(claim, "ab")).not.toBe(await commitmentOf(claim, "ac"));
+  });
+});
+
+describe("practice items", () => {
+  /** Ids of the practice items served in a session that always answers 0. */
+  function practiceIds(seed: string): string[] {
+    let s = createSession("s", seed, 0);
+    const ids: string[] = [];
+    let now = 1;
+    while (!isFinished(s)) {
+      const served = serve(s, now, mars);
+      if (served.state.current!.practice) ids.push(served.state.current!.id);
+      s = answer(served.state, { step: served.item.step, choice: 0, rtMs: 3000 }, now + 3000).state;
+      now += 4000;
+    }
+    return ids;
+  }
+
+  it("differ between sessions for the fixed-pool blocks", () => {
+    const fixed = (ids: string[]) => ids.filter((id) => id.startsWith("mars-practice:") || id.startsWith("verbal-practice:"));
+    const sets = new Set(Array.from({ length: 12 }, (_, i) => fixed(practiceIds(`seed-${i}`)).join("|")));
+    expect(sets.size).toBeGreaterThan(3);
+  });
+
+  it("never repeat within a session", () => {
+    for (let i = 0; i < 12; i++) {
+      const ids = practiceIds(`seed-${i}`);
+      expect(new Set(ids).size).toBe(ids.length);
+    }
   });
 });

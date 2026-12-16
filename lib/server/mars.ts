@@ -24,6 +24,7 @@ interface MarsItem {
 
 export const MARS_ITEMS: MarsItem[] = bank.items;
 const TRAINING = bank.training;
+export const MARS_PRACTICE_COUNT: number = TRAINING.length;
 const RANDOMESQUE = 5;
 
 const url = (file: string) => `/m/${file}`;

@@ -5,7 +5,7 @@ import type { BlockId, GeneratedItem, ItemView } from "../items/types";
 import { presentVerbal } from "../items/verbal";
 import { VERBAL_BANK } from "../items/verbal-bank";
 import { VERBAL_PRACTICE } from "../items/practice";
-import { createRng, pick } from "../rng";
+import { createRng, pick, shuffle } from "../rng";
 import { PLAN, STEPS, TEST_VERSION, TIME_GRACE_MS, SESSION_TTL_MS, type StepInfo } from "./plan";
 
 /**
@@ -75,6 +75,8 @@ export interface ServedItem {
 export interface MarsProvider {
   select(theta: number, usedTemplates: readonly number[], seed: string): GeneratedItem & { template?: number };
   practice(index: number, seed: string): GeneratedItem;
+  /** Number of distinct practice matrices available. */
+  practiceCount: number;
   templateOf(id: string): number | undefined;
 }
 
@@ -104,15 +106,20 @@ function generate(state: SessionState, info: StepInfo, mars: MarsProvider): Gene
   const seed = `${state.seed}:${info.step}`;
   const { block } = info;
   if (info.practice) {
+    // Practice items differ between sessions: each session draws its own order of the pool.
+    const order = (n: number) => shuffle(createRng(`practice:${block.id}:${state.seed}`), [...Array(n).keys()]);
     switch (block.id) {
       case "matrices":
-        return mars.practice(info.index, seed);
+        return mars.practice(order(mars.practiceCount)[info.index % mars.practiceCount], seed);
       case "series":
         return generateSeries({ seed, level: 1, letters: info.index === 1 });
       case "rotation":
         return generateRotation({ seed, level: 1 });
       case "verbal":
-        return { ...presentVerbal(VERBAL_PRACTICE[info.index % VERBAL_PRACTICE.length], seed), id: `verbal-practice:${info.index}` };
+      {
+        const source = VERBAL_PRACTICE[order(VERBAL_PRACTICE.length)[info.index % VERBAL_PRACTICE.length]];
+        return { ...presentVerbal(source, seed), id: `verbal-practice:${source.id}` };
+      }
     }
   }
   const level = block.levels[info.index];
