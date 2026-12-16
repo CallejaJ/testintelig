@@ -1592,6 +1592,24 @@ body:has(.runner) .header-legend {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     max-width: min(100%, calc((100dvh - 400px) * 0.66));
   }
+  /* Series: the terms on the left, the six answers in a 2 x 3 grid on the right. */
+  .series-layout {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    gap: 48px;
+  }
+  .series-layout .series {
+    justify-content: flex-end;
+  }
+  .item-stage .series-layout .options.cols-6 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+    max-width: 340px;
+    margin: 0;
+    gap: 12px;
+  }
+  .series-layout button.option.value {
+    min-height: 72px;
+  }
 }
 
 /* Practice feedback: options are informative, not unavailable */

@@ -56,7 +56,7 @@ function ItemBody({ view, disabled, onChoose, reveal }: Props) {
       );
     case "series":
       return (
-        <div className="stack">
+        <div className="item-layout series-layout">
           <div className="series">
             {view.terms.map((term, i) => (
               <span key={i} className="term">
