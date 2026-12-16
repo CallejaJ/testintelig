@@ -10,9 +10,9 @@ import { STEPS, SESSION_TTL_MS, TIME_GRACE_MS } from "@/lib/assessment/plan";
 import { eap } from "@/lib/irt/model";
 import { toIq } from "@/lib/irt/score";
 import { canonicalJson, claimOf, commitmentOf } from "@/lib/attestation/commitment";
-import { marsPractice, marsTemplateOf, selectMarsItem } from "@/lib/server/mars";
+import { MARS_PRACTICE_COUNT, marsPractice, marsTemplateOf, selectMarsItem } from "@/lib/server/mars";
 
-const mars = { select: selectMarsItem, practice: marsPractice, templateOf: marsTemplateOf };
+const mars = { select: selectMarsItem, practice: marsPractice, practiceCount: MARS_PRACTICE_COUNT, templateOf: marsTemplateOf };
 
 beforeAll(() => {
   process.env.SESSION_SECRET = "test-secret";

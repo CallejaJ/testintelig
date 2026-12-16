@@ -3,13 +3,13 @@ import { randomBytes, randomUUID } from "node:crypto";
 import { answer, createSession, isFinished, serve, SessionError, type ServedItem, type SessionState } from "@/lib/assessment/engine";
 import { computeResult, type TestResult } from "@/lib/assessment/result";
 import { claimOf, commitmentOf, randomSalt, type ResultClaim } from "@/lib/attestation/commitment";
-import { marsPractice, marsTemplateOf, selectMarsItem } from "./mars";
+import { MARS_PRACTICE_COUNT, marsPractice, marsTemplateOf, selectMarsItem } from "./mars";
 import { seal, unseal } from "./seal";
 import { responseSink } from "./response-sink";
 import { stepLedger } from "./step-ledger";
 import { SESSION_TTL_MS } from "@/lib/assessment/plan";
 
-const mars = { select: selectMarsItem, practice: marsPractice, templateOf: marsTemplateOf };
+const mars = { select: selectMarsItem, practice: marsPractice, practiceCount: MARS_PRACTICE_COUNT, templateOf: marsTemplateOf };
 const SESSION = "session/v1";
 const RESULT = "result/v1";
 
