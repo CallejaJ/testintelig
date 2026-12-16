@@ -1805,12 +1805,30 @@ button.option.revealed.is-wrong {
 
 .hash {
   display: block;
-  padding: 8px 10px;
-  border-radius: 8px;
+  padding: 14px 16px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
   background: var(--panel-2);
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 12px;
+  line-height: 1.7;
+  letter-spacing: 0.02em;
   word-break: break-all;
+}
+
+/* On-chain card: even vertical rhythm between intro, hash, notes, button and footnote. */
+.attest {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.attest > * {
+  margin: 0;
+}
+
+.attest > h2 {
+  margin-bottom: -8px;
 }
 
 .prose {
