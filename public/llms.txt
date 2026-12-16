@@ -1,0 +1,32 @@
+# TestIntelig
+
+> Free, non-profit online reasoning test in Spanish. 40 questions in about 25 minutes, scored with item response theory, giving an estimated IQ (mean 100, SD 15) with a 90% confidence interval. Public beta; not a clinical assessment.
+
+TestIntelig is made by Jorge Calleja (Diseño Web Málaga, Andalucía, Spain). It is free to use, has no ads and needs no account. The interface and the items are in Spanish only.
+
+## What it does
+
+- Four blocks: adaptive matrix reasoning (15, MaRs-IB items), number and letter series (10), 3D mental rotation (8) and Spanish verbal reasoning (7).
+- Each block starts with two unscored practice items; every item has a time limit enforced on the server.
+- Scores all answers with a 3PL model and EAP estimation, then reports IQ = 100 + 15θ, its 90% interval and percentile.
+- Produces a SHA-256 commitment of the result, prepared for future on-chain certification.
+
+## Limits
+
+- Not a diagnosis and no substitute for WAIS or Stanford-Binet given by a licensed psychologist.
+- Until Spanish norms exist, the scale is anchored on the MaRs-IB calibration sample (US adults).
+- Series, rotation and verbal items use provisional difficulties until they are calibrated.
+
+## Privacy
+
+No account and no personal data. Answers are sent to the server only to score them; nothing is stored yet.
+
+## En español
+
+TestIntelig es un test de razonamiento gratuito y sin ánimo de lucro: 40 preguntas en unos 25 minutos, con un CI estimado y su margen de error calculados con Teoría de Respuesta al Ítem. No es una evaluación clínica.
+
+## Links
+
+- App: https://testintelig.vercel.app/
+- Method and licences: https://testintelig.vercel.app/metodo
+- Author: https://jorgecalleja.dev
