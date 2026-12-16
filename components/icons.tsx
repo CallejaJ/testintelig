@@ -22,3 +22,15 @@ export const MoonIcon = ({ size = 20 }: P) => (
     <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" />
   </svg>
 );
+export const SoundOnIcon = ({ size = 18 }: P) => (
+  <svg {...base(size)}>
+    <path d="M11 5 6 9H3v6h3l5 4V5z" />
+    <path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" />
+  </svg>
+);
+export const SoundOffIcon = ({ size = 18 }: P) => (
+  <svg {...base(size)}>
+    <path d="M11 5 6 9H3v6h3l5 4V5z" />
+    <path d="m16 9 6 6M22 9l-6 6" />
+  </svg>
+);

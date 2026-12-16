@@ -34,10 +34,11 @@ export const t = {
   hud: {
     blocks: "Bloques del test",
     questionLabel: "Pregunta",
-    practiceLabel: "Ejemplo",
     short: { matrices: "Matrices", series: "Series", rotation: "Rotación", verbal: "Verbal" },
     question: (n: number, of: number) => `Pregunta ${n} de ${of}`,
     secondsLeft: (s: number) => `Quedan ${s} segundos`,
+    soundOn: "Activar el sonido de la cuenta atrás",
+    soundOff: "Silenciar la cuenta atrás",
   },
   continue: "Continuar",
   startPractice: "Empezar la práctica",
