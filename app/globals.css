@@ -7,6 +7,9 @@
 :root {
   /* Side margin shared by header, intro, main and footer; grows on wide screens. */
   --gutter: clamp(40px, 8vw, 160px);
+  /* Body copy: one size and leading for legends, lists and notices. */
+  --text-body: 14px;
+  --leading-body: 1.6;
   --bg: #0f172a;
   --panel: #1e293b;
   --panel-2: #273449;
@@ -272,9 +275,9 @@ html[data-theme="light"] .beta-badge {
 .header-legend {
   margin: 0;
   color: var(--muted);
-  font-size: 13px;
+  font-size: var(--text-body);
   max-width: 820px;
-  line-height: 1.5;
+  line-height: var(--leading-body);
 }
 
 /* Layout */
@@ -576,8 +579,8 @@ button.secondary:disabled {
   border: 1px solid var(--border);
   background: var(--panel-2);
   color: var(--muted);
-  font-size: 12.5px;
-  line-height: 1.5;
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
 }
 
 .alert.warn {
@@ -1078,7 +1081,8 @@ a.primary-link:hover {
 .check-list {
   margin: 0;
   padding-left: 20px;
-  line-height: 1.7;
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
 }
 
 .consent {
@@ -1086,7 +1090,8 @@ a.primary-link:hover {
   gap: 10px;
   align-items: flex-start;
   color: var(--text);
-  font-size: 14px;
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
   margin: 0;
 }
 
