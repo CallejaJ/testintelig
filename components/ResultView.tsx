@@ -71,7 +71,7 @@ export default function ResultView({ data }: { data: FinishedTest }) {
         </p>
       </section>
 
-      <section className="panel">
+      <section className="panel attest">
         <h2>Certificación on-chain</h2>
         <p className="panel-sub">
           Próximamente podrás registrar este resultado en una blockchain como prueba de que lo obtuviste en esta fecha. Solo
