@@ -79,7 +79,7 @@ The `src/api/` and `src/persistence/` folders from the generic layout map to `ap
 
 - **Palette**: slate backgrounds and turquoise accent. Dark theme is the default; light theme via `html[data-theme="light"]`. Use only the tokens in `docs/design-system.md` in `CallejaJ/project-standard`; never hard-code a color in a component.
 - **Background**: dot grid on `body` (`radial-gradient` of `--grid-dot`, 16 px).
-- **Layout**: content width `max-width: 1600px`, side padding `--gutter` = `clamp(40px, 8vw, 160px)` (16 px under 640 px), wider than the standard at Jorge's request. Header, page intro, main and footer share that frame.
+- **Layout**: on desktop (901 px and up) the same frame as `CallejaJ/port-desk`: 1280 px wide with `--gutter` = 64 px side padding (`--content-max` = 1152 px). Below that, `--gutter` = `clamp(40px, 8vw, 160px)` and 16 px under 640 px. Header, page intro, main and footer share that frame (see decision 0005).
 - **Header**: sticky glass bar with logo, brand name with the accent part in `--accent`, **Beta** badge, then the theme toggle on the right (no language toggle).
 - **Page intro**: breadcrumbs (Jorge Calleja › Project) kept in the HTML for SEO and GEO but visually hidden, since the header already names the site; then a one-paragraph legend, hidden during the test.
 - **Footer**: `© {year} · Diseño Web Málaga · v{version} · {Beta label}`, with "Diseño Web Málaga" linking to `https://jorgecalleja.dev`.
