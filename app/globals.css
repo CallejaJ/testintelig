@@ -5,8 +5,10 @@
 }
 
 :root {
-  /* Side margin shared by header, intro, main and footer; grows on wide screens. */
+  /* Side margin and content width shared by header, intro, main and footer.
+     Desktop (901px and up) matches port-desk: a 1280px frame with 64px side padding. */
   --gutter: clamp(40px, 8vw, 160px);
+  --content-max: 1600px;
   --bg: #0f172a;
   --panel: #1e293b;
   --panel-2: #273449;
@@ -114,7 +116,7 @@ main {
 }
 
 .header-inner {
-  max-width: 1600px;
+  max-width: var(--content-max);
   margin: 0 auto;
   display: flex;
   align-items: center;
@@ -218,7 +220,7 @@ html[data-theme="light"] .beta-badge {
 
 .page-intro {
   width: 100%;
-  max-width: calc(1600px + 2 * var(--gutter));
+  max-width: calc(var(--content-max) + 2 * var(--gutter));
   margin: 0 auto;
   padding: 16px var(--gutter) 0;
 }
@@ -280,7 +282,7 @@ html[data-theme="light"] .beta-badge {
 /* Layout */
 .wrap {
   width: 100%;
-  max-width: calc(1600px + 2 * var(--gutter));
+  max-width: calc(var(--content-max) + 2 * var(--gutter));
   margin: 0 auto;
   padding: 24px var(--gutter) 64px;
 }
@@ -1861,6 +1863,13 @@ button.option.revealed.is-wrong {
 
 .site-footer a:hover {
   text-decoration: underline;
+}
+
+@media (min-width: 901px) {
+  :root {
+    --gutter: 64px;
+    --content-max: 1152px;
+  }
 }
 
 @media (max-width: 1100px) {
